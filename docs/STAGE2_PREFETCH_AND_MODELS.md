@@ -2,6 +2,9 @@
 
 状态：实现与 JVM / 模拟器验证记录（2026-12-20）。基线：Android 15+（minSdk 35 / targetSdk 35），arm64 正式 + x86_64 debug，View/XML + Kotlin 优先，复用 llama.cpp（vendored v1.2.0）。本文件记录阶段二新增架构、真实缓存键、模型适配、测试证据与**未验证边界**。
 
+> 给接手者/Codex：**已完成 / 未完成 / 下一步 / 构建环境陷阱**的清单在
+> [STAGE2_HANDOFF_FOR_CODEX.md](STAGE2_HANDOFF_FOR_CODEX.md)（仓库根 `AGENTS.md` 也会引导到这里）。
+
 > 所有性能数字均来自 x86_64 API 35 模拟器（无 AVX 的软件模拟 CPU）上的实际运行；**没有任何真机 ARM64 性能数据**，不得把本文件数字当作手机性能。
 
 ## 1. 为什么不再让 `onCues` 触发翻译

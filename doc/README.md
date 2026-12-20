@@ -16,6 +16,8 @@
 > full-timeline pre-translation, a persistent scope-keyed translation cache, context-aware
 > prompts, Hy-MT2 model adaptation and a verified model catalog/downloader — see
 > [docs/STAGE2_PREFETCH_AND_MODELS.md](/docs/STAGE2_PREFETCH_AND_MODELS.md).
+> For the current **done / not-done state and next steps** (for Codex and other agents), read
+> [AGENTS.md](/AGENTS.md) and [docs/STAGE2_HANDOFF_FOR_CODEX.md](/docs/STAGE2_HANDOFF_FOR_CODEX.md).
 > Upstream NewPipe documentation continues below.
 
 <p align="center"><a href="https://f-droid.org/packages/org.schabi.newpipe/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" width=206/></a></p>
