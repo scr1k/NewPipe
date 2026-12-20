@@ -15,7 +15,7 @@
 - **版本/资源（§1、§7）**：minSdk 35；`values-v27/v29/v35`、`drawable-v23*`、
   `mipmap-anydpi-v26`、`values-night/styles.xml` 已合并/删除；`windowOptOutEdgeToEdgeEnforcement` 删除；
   `mipmap-*/ic_launcher.png`、`glass_status_bar` 色值、旧 `LiquidGlassBackdropView` 已删除。
-- **SDK 分支/废弃 API（§2、§3）**：`SDK_INT` 从 66 处降到 2 处（仅 `ErrorActivity` 展示用字符串）；
+- **SDK 分支/废弃 API（§2、§3）**：`SDK_INT` 从 66 处降到 1 处（仅 `ErrorActivity` 展示用字符串）；
   `@RequiresApi/@TargetApi` 清零；`showApi23RequirementDialog` 与 41 个语言文件的
   `api23_requirement_dialog_*` 已删；`DeviceUtils` 旧 TV 黑名单/R- 回退、通知槽旧分支、SAF 旧分支、
   `YoutubeHttpDataSource.maybeTerminateInputStream`、`NewPipeRecyclerView.tryFocusFinder`、
