@@ -14,6 +14,7 @@ import androidx.fragment.app.FragmentTransaction;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.databinding.ActivityDownloaderBinding;
 import org.schabi.newpipe.util.DeviceUtils;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.views.FocusOverlayView;
 
@@ -34,10 +35,14 @@ public class DownloadActivity extends AppCompatActivity {
         ThemeHelper.setTheme(this);
 
         super.onCreate(savedInstanceState);
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
 
         final ActivityDownloaderBinding downloaderBinding =
                 ActivityDownloaderBinding.inflate(getLayoutInflater());
         setContentView(downloaderBinding.getRoot());
+        // Inset the whole content (toolbar + missions list) so it stays clear of the system
+        // bars, while the window background still fills the area behind them.
+        EdgeToEdgeUtils.applySystemBarPadding(downloaderBinding.getRoot());
 
         setSupportActionBar(downloaderBinding.toolbarLayout.toolbar);
 
@@ -85,7 +90,7 @@ public class DownloadActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(final MenuItem item) {
         switch (item.getItemId()) {
             case android.R.id.home:
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return true;
             default:
                 return super.onOptionsItemSelected(item);

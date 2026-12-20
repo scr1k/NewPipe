@@ -5,7 +5,6 @@
 
 package org.schabi.newpipe.debug
 
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +18,7 @@ import org.schabi.newpipe.subtitle.SubtitleTranslationConfig
 import org.schabi.newpipe.subtitle.SubtitleTranslationOverlay
 import org.schabi.newpipe.subtitle.SubtitleTranslationPreferences
 import org.schabi.newpipe.subtitle.TranslationProvider
+import org.schabi.newpipe.util.EdgeToEdgeUtils
 import org.schabi.newpipe.util.ThemeHelper
 
 /**
@@ -35,12 +35,14 @@ class SubtitleGlassPreviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.setTheme(this)
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
+        EdgeToEdgeUtils.enableEdgeToEdge(this)
 
         val preview = ActivitySubtitleGlassPreviewBinding.inflate(layoutInflater)
         setContentView(preview.root)
         val binding: PlayerBinding = preview.previewPlayer
+        // MainPlayerUi applies these insets on real playback; the QA harness inflates
+        // PlayerBinding directly, so it must apply the same system-bar/cutout padding itself.
+        EdgeToEdgeUtils.applySystemBarPadding(binding.playbackControlRoot)
 
         val baseUrl = intent.getStringExtra(EXTRA_BASE_URL) ?: "http://127.0.0.1:18080/v1"
         val target = intent.getStringExtra(EXTRA_TARGET) ?: "zh-CN"

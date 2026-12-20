@@ -842,9 +842,6 @@
     <string name="import_subscriptions_summary">Importar las suscripciones desde un archivo .json</string>
     <string name="export_subscriptions_summary">Exportar tus suscripciones a un archivo . json</string>
     <string name="import_from_previous_export">Importar desde la exportación anterior</string>
-    <string name="api23_requirement_dialog_title">NewPipe dejará de soportar Android 5</string>
-    <string name="api23_requirement_dialog_message">Desafortunadamente, NewPipe depende de algunas bibliotecas que dejaron de soportar Android 5.0 y 5.1. La próxima versión de NewPipe sólo funcionará en dispositivos con Android 6 o superior, tristemente. Lea más en el artículo de nuestro blog.</string>
-    <string name="api23_requirement_dialog_blogpost">Artículo</string>
     <string name="channel_tab_podcasts">Podcasts</string>
     <string name="channel_tab_courses">Cursos</string>
     <string name="kao_dialog_warning">Google ha empezado a imponer un nuevo requisito de verificación para desarrolladores de Android que hace la instalación de NewPipe más difícil en Brasil, Indonesia, Singapur y Tailandia, con un despliegue global planeado para 2027.\n\nA menos que los requisitos sean cambiados, La instalación NewPipe podrá volverse más dificil o imposible en dispositivos Android certificados en el futuro.</string>

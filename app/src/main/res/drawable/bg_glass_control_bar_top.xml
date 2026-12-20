@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:endColor="#1A0B1224"
-        android:startColor="#A60B1224"
-        android:type="linear" />
-    <corners
-        android:bottomLeftRadius="24dp"
-        android:bottomRightRadius="24dp" />
-</shape>
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    class="org.schabi.newpipe.glass.GlassSurfaceDrawable"
+    role="control_bar_top" />

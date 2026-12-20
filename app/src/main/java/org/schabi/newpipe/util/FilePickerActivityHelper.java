@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.loader.content.Loader;
@@ -42,17 +43,29 @@ public class FilePickerActivityHelper extends com.nononsenseapps.filepicker.File
             this.setTheme(R.style.FilePickerThemeDark);
         }
         super.onCreate(savedInstanceState);
-    }
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
 
-    @Override
-    public void onBackPressed() {
-        // If at top most level, normal behaviour
-        if (currentFragment.isBackTop()) {
-            super.onBackPressed();
-        } else {
-            // Else go up
-            currentFragment.goUp();
+        // The file picker layout comes from the library and has no insets handling: pad the
+        // activity content so its toolbar and list stay clear of the system bars.
+        final View content = findViewById(android.R.id.content);
+        if (content != null) {
+            EdgeToEdgeUtils.applySystemBarPadding(content);
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // At the top most level use the normal back behaviour (finish the activity),
+                // otherwise go up one directory.
+                if (currentFragment != null && !currentFragment.isBackTop()) {
+                    currentFragment.goUp();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
     }
 
     @Override

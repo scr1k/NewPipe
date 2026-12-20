@@ -28,6 +28,9 @@ object SubtitleTranslationPreferences {
     private const val KEY_LOCAL_API_KEY = "local_api_key"
     private const val KEY_LOCAL_BASE_URL = "local_base_url"
     private const val KEY_LOCAL_MODEL = "local_model"
+    private const val KEY_ON_DEVICE_MODEL_PATH = "on_device_model_path"
+    private const val KEY_ON_DEVICE_CONTEXT_SIZE = "on_device_context_size"
+    private const val KEY_ON_DEVICE_THREADS = "on_device_threads"
     private const val KEY_TARGET_LANGUAGE = "target_language"
     private const val KEY_SHOW_ORIGINAL = "show_original"
 
@@ -58,6 +61,12 @@ object SubtitleTranslationPreferences {
                 DEFAULT_LOCAL_MODEL
             ) ?: DEFAULT_LOCAL_MODEL,
             localApiKey = secrets.decrypt(prefs.getString(KEY_LOCAL_API_KEY, "") ?: ""),
+            onDeviceModelPath = prefs.getString(KEY_ON_DEVICE_MODEL_PATH, "") ?: "",
+            onDeviceContextSize = prefs.getInt(
+                KEY_ON_DEVICE_CONTEXT_SIZE,
+                DEFAULT_ON_DEVICE_CONTEXT_SIZE
+            ),
+            onDeviceThreads = prefs.getInt(KEY_ON_DEVICE_THREADS, DEFAULT_ON_DEVICE_THREADS),
             targetLanguage = prefs.getString(KEY_TARGET_LANGUAGE, defaultLanguage)
                 ?.takeIf { code -> TranslationLanguages.ALL.any { it.code == code } }
                 ?: defaultLanguage,
@@ -78,6 +87,9 @@ object SubtitleTranslationPreferences {
             .putString(KEY_LOCAL_API_KEY, secrets.encrypt(config.localApiKey.trim()))
             .putString(KEY_LOCAL_BASE_URL, config.localBaseUrl.trim())
             .putString(KEY_LOCAL_MODEL, config.localModel.trim())
+            .putString(KEY_ON_DEVICE_MODEL_PATH, config.onDeviceModelPath.trim())
+            .putInt(KEY_ON_DEVICE_CONTEXT_SIZE, config.onDeviceContextSize)
+            .putInt(KEY_ON_DEVICE_THREADS, config.onDeviceThreads)
             .putString(KEY_TARGET_LANGUAGE, config.targetLanguage)
             .putBoolean(KEY_SHOW_ORIGINAL, config.showOriginal)
             .apply()

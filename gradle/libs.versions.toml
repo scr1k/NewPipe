@@ -21,7 +21,6 @@ compose = "1.13.0"
 constraintlayout = "2.2.2"
 core = "1.19.1"
 coroutines = "1.11.0"
-desugar = "2.1.5"
 documentfile = "1.1.0"
 espresso = "3.7.0"
 exoplayer = "2.19.1"
@@ -39,16 +38,14 @@ kotlinx-serialization-json = "1.13.0"
 ksp = "2.3.12"
 ktlint = "1.8.0"
 leakcanary = "2.14"
-leakcanaryVersion = "1.1.0"
 lifecycle = "2.11.0"
-localbroadcastmanager = "1.1.0"
 markwon = "4.6.2"
 material = "1.11.0" # TODO: update to newer version after bug is fixed. See https://github.com/TeamNewPipe/NewPipe/pull/13018
 material3 = "1.11.0-alpha07"
 media = "1.7.1" # Keep at 1.7.1 for compatibility with exoplayer
 mockitoCore = "5.24.0"
 multiplatform = "1.12.2"
-navigation3 = "1.1.2" # New versions require minSdk 24
+navigation3 = "1.1.2"
 okhttp = "5.5.1"
 phoenix = "3.0.0"
 preference = "1.2.1"
@@ -76,13 +73,11 @@ teamnewpipe-nanojson = "e9d656ddb49a412a5a0a5d5ef20ca7ef09549996"
 # If there’s already a git hash, just add more of it to the end (or remove a letter)
 # to cause jitpack to regenerate the artifact.
 teamnewpipe-newpipe-extractor = "87dea8c68c654025d6eeb8dea80f1c211c2f5d32"
-viewpager2 = "1.1.0"
-webkit = "1.15.0" # New versions require minSdk 24
-work = "2.11.2" # New versions require minSdk 24
+webkit = "1.15.0"
+work = "2.11.2"
 
 [libraries]
 acra-core = { module = "ch.acra:acra-core", version.ref = "acra" }
-android-desugar = { module = "com.android.tools:desugar_jdk_libs_nio", version.ref = "desugar" }
 androidx-activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
@@ -96,7 +91,6 @@ androidx-fragment = { module = "androidx.fragment:fragment-ktx", version.ref = "
 androidx-junit = { module = "androidx.test.ext:junit", version.ref = "junit-ext" }
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
-androidx-localbroadcastmanager = { module = "androidx.localbroadcastmanager:localbroadcastmanager", version.ref = "localbroadcastmanager" }
 androidx-media = { module = "androidx.media:media", version.ref = "media" }
 androidx-preference = { module = "androidx.preference:preference", version.ref = "preference" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
@@ -108,12 +102,12 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
 androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
-androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-work-rxjava3 = { module = "androidx.work:work-rxjava3", version.ref = "work" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-core = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 evernote-statesaver-compiler = { module = "com.evernote:android-state-processor", version.ref = "statesaver" }
 evernote-statesaver-core = { module = "com.evernote:android-state", version.ref = "statesaver" }
@@ -152,7 +146,6 @@ koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", ver
 kotlin-test-core = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-rx3 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-rx3", version.ref = "kotlinx-coroutines-rx3" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
-leakcanary = { group = "com.android.tools.studio.leakcanary", name = "leakcanary", version.ref = "leakcanaryVersion" }
 lisawray-groupie-core = { module = "com.github.lisawray.groupie:groupie", version.ref = "groupie" }
 lisawray-groupie-viewbinding = { module = "com.github.lisawray.groupie:groupie-viewbinding", version.ref = "groupie" }
 livefront-bridge = { module = "com.github.livefront:bridge", version.ref = "bridge" }

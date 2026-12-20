@@ -856,9 +856,6 @@
     <string name="import_subscriptions_summary">Import odberov z predchádzajúceho exportu .json</string>
     <string name="export_subscriptions_summary">Export vašich odberov do súboru .json</string>
     <string name="import_from_previous_export">Importovať z predchádzajúceho exportu</string>
-    <string name="api23_requirement_dialog_title">NewPipe ukončuje podporu pre Android 5</string>
-    <string name="api23_requirement_dialog_message">NewPipe je bohužiaľ závislý od niekoľkých knižníc, ktoré ukončili podporu pre Android 5.0 a 5.1. Ďalšia verzia NewPipe bude preto, žiaľ, fungovať len na zariadeniach s Androidom 6 alebo novším. Viac informácií nájdete v blogovom príspevku.</string>
-    <string name="api23_requirement_dialog_blogpost">Blogový príspevok</string>
     <string name="channel_tab_podcasts">Podcasty</string>
     <string name="channel_tab_courses">Kurzy</string>
     <string name="kao_dialog_warning">Spoločnosť Google začala uplatňovať novú požiadavku na overovanie vývojárov pre systém Android, v dôsledku čoho je inštalácia aplikácie NewPipe v Brazílii, Indonézii, Singapure a Thajsku zložitejšia; celosvetové zavedenie tejto požiadavky je naplánované na rok 2027.\n\nAk sa tieto požiadavky nezmenia, inštalácia aplikácie NewPipe na certifikovaných zariadeniach s operačným systémom Android môže byť v blízkej budúcnosti zložitejšia alebo dokonca nemožná.</string>

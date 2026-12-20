@@ -42,6 +42,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.PlayQueueItemBuilder;
 import org.schabi.newpipe.player.playqueue.PlayQueueItemHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueueItemTouchCallback;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PermissionHelper;
@@ -93,9 +94,14 @@ public final class PlayQueueActivity extends AppCompatActivity
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ThemeHelper.setTheme(this, ServiceHelper.getSelectedServiceId(this));
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
 
         queueControlBinding = ActivityPlayerQueueControlBinding.inflate(getLayoutInflater());
         setContentView(queueControlBinding.getRoot());
+        // The root was relying on fitsSystemWindows; apply the system bar insets explicitly so
+        // the toolbar, the queue and the bottom playback controls stay clear of the system bars
+        // while the window background still fills the area behind them.
+        EdgeToEdgeUtils.applySystemBarPadding(queueControlBinding.getRoot());
 
         setSupportActionBar(queueControlBinding.toolbar);
         if (getSupportActionBar() != null) {

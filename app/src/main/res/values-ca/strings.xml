@@ -798,7 +798,6 @@
     <string name="channel_tab_likes">M\'agrada</string>
     <string name="kao_dialog_more_info">Detalls</string>
     <string name="kao_solution">Solució</string>
-    <string name="api23_requirement_dialog_blogpost">Article</string>
     <string name="trending_gaming">Tendències de videojocs</string>
     <string name="trending_podcasts">Tendències de podcasts</string>
     <string name="trending_music">Tendències de música</string>
@@ -841,8 +840,6 @@
     <string name="sign_in_confirm_not_bot_error">\'\'%1$s es va negar a proporcionar dades, sol·licitant un inici de sessió per confirmar que el sol·licitant no és un bot.\n\nÉs possible que %1$s hagi bloquejat temporalment la vostra IP. Pots esperar un temps o canviar a una IP diferent (per exemple, activant/desactivant una VPN o canviant de Wi-Fi a dades mòbils).\n\nConsulta <a href="%2$s">aquesta entrada de preguntes freqüents</a> per obtenir més informació’</string>
     <string name="unsupported_content_in_country">Aquest contingut no està disponible per al país de contingut seleccionat actualment.\n\nCanvia la teva selecció a \"Paràmetres &gt; Contingut &gt; País de contingut predeterminat\".</string>
 
-    <string name="api23_requirement_dialog_title">NewPipe deixarà de ser compatible amb Android 5.</string>
-    <string name="api23_requirement_dialog_message">Malauradament, NewPipe depèn d\'algunes biblioteques que van deixar de ser compatibles amb Android 5.0 i 5.1. Per tant, la propera versió de NewPipe només funcionarà en dispositius amb Android 6 o superior. Llegeix més a la publicació del bloc.</string>
     <string name="channel_tab_podcasts">pòdcasts</string>
     <string name="channel_tab_courses">Cursos</string>
 </resources>

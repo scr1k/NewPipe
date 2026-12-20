@@ -816,6 +816,4 @@
     <string name="import_from_previous_export">Flytja inn úr fyrri útflutningsskrá</string>
     <string name="kao_dialog_more_info">Nánar</string>
     <string name="kao_solution">Lausn</string>
-    <string name="api23_requirement_dialog_title">NewPipe er að hætta stuðningi við Android 5</string>
-    <string name="api23_requirement_dialog_blogpost">Bloggfærsla</string>
 </resources>

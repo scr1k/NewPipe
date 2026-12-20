@@ -13,10 +13,13 @@ import java.util.Locale
  *
  * DeepSeek uses the official cloud API. [LOCAL] targets an OpenAI-compatible local inference
  * server such as Ollama or LM Studio, keeping the subtitle text on the user's machine.
+ * [ON_DEVICE] runs a user-imported GGUF model through llama.cpp inside the app, with no network
+ * or local server involved at all.
  */
 enum class TranslationProvider(val id: String) {
     DEEPSEEK("deepseek"),
-    LOCAL("local");
+    LOCAL("local"),
+    ON_DEVICE("ondevice");
 
     companion object {
         fun fromId(id: String?): TranslationProvider = entries.firstOrNull { it.id == id } ?: DEEPSEEK
@@ -131,6 +134,27 @@ enum class TranslationFailure {
     SERVER,
     REQUEST_REJECTED,
     INVALID_RESPONSE,
+
+    /** No on-device GGUF model has been imported / the imported file disappeared. */
+    MODEL_MISSING,
+
+    /** The selected file is not a valid GGUF model. */
+    MODEL_INVALID,
+
+    /** llama.cpp could not load the model (unsupported architecture, corrupt file, ...). */
+    MODEL_LOAD_FAILED,
+
+    /** Not enough memory to load the model or run inference. */
+    OUT_OF_MEMORY,
+
+    /** Prompt plus max output tokens exceed the configured model context. */
+    CONTEXT_OVERFLOW,
+
+    /** On-device inference is unavailable: Android < 15, unsupported ABI or missing native lib. */
+    DEVICE_UNSUPPORTED,
+
+    /** Native inference failed or was aborted. */
+    INFERENCE_FAILED,
     UNKNOWN
 }
 
@@ -149,6 +173,12 @@ data class SubtitleTranslationConfig(
     val localBaseUrl: String = DEFAULT_LOCAL_BASE_URL,
     val localModel: String = DEFAULT_LOCAL_MODEL,
     val localApiKey: String = "",
+    /** Absolute path of the imported GGUF file used by [TranslationProvider.ON_DEVICE]. */
+    val onDeviceModelPath: String = "",
+    /** Context window for on-device inference (tokens). */
+    val onDeviceContextSize: Int = DEFAULT_ON_DEVICE_CONTEXT_SIZE,
+    /** CPU threads used for on-device inference. */
+    val onDeviceThreads: Int = DEFAULT_ON_DEVICE_THREADS,
     val targetLanguage: String = TranslationLanguages.defaultCode(),
     val showOriginal: Boolean = true
 ) {
@@ -160,6 +190,8 @@ data class SubtitleTranslationConfig(
 
     fun activeModel(): String = if (provider == TranslationProvider.DEEPSEEK) {
         deepSeekModel
+    } else if (provider == TranslationProvider.ON_DEVICE) {
+        onDeviceModelPath.replace('\\', '/').substringAfterLast('/')
     } else {
         localModel
     }
@@ -179,6 +211,11 @@ data class SubtitleTranslationConfig(
      * local model hosts (`localhost`, loopback, emulator host, `.local` and private IPv4 ranges).
      */
     fun validationFailure(): TranslationFailure? {
+        if (provider == TranslationProvider.ON_DEVICE) {
+            // The file itself is validated by the on-device client (existence + GGUF header);
+            // here we only require that the user picked a model.
+            return if (onDeviceModelPath.isBlank()) TranslationFailure.MODEL_MISSING else null
+        }
         val baseUrl = activeBaseUrl().trim()
         val uri = parseHttpUri(baseUrl) ?: return TranslationFailure.INVALID_URL
         val scheme = uri.scheme.lowercase(Locale.ROOT)
@@ -208,6 +245,12 @@ const val DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 const val DEFAULT_DEEPSEEK_MODEL = "deepseek-chat"
 const val DEFAULT_LOCAL_BASE_URL = "http://127.0.0.1:11434/v1"
 const val DEFAULT_LOCAL_MODEL = "qwen2.5:7b"
+const val DEFAULT_ON_DEVICE_CONTEXT_SIZE = 2048
+const val DEFAULT_ON_DEVICE_THREADS = 4
+const val MIN_ON_DEVICE_CONTEXT_SIZE = 512
+const val MAX_ON_DEVICE_CONTEXT_SIZE = 8192
+const val MIN_ON_DEVICE_THREADS = 1
+const val MAX_ON_DEVICE_THREADS = 8
 
 /**
  * Resolves a configured base URL or full endpoint into the chat-completions URL.

@@ -38,6 +38,7 @@ configure<ApplicationExtension> {
         }
     }
     namespace = NEWPIPE_APPLICATION_ID_OLD
+    ndkVersion = "30.0.16248370"
 
     defaultConfig {
         applicationId = NEWPIPE_APPLICATION_ID_OLD
@@ -55,11 +56,27 @@ configure<ApplicationExtension> {
         System.getProperty("versionNameSuffix")?.let { versionNameSuffix = it }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "4.4.5"
+        }
     }
 
     buildTypes {
         debug {
             isDebuggable = true
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
 
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
@@ -72,6 +89,9 @@ configure<ApplicationExtension> {
         }
 
         release {
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
                 resValue("string", "app_name", "NewPipe $suffix")
@@ -88,6 +108,9 @@ configure<ApplicationExtension> {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             isDefault = true
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
 
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
@@ -107,8 +130,6 @@ configure<ApplicationExtension> {
     }
 
     compileOptions {
-        // Flag to enable support for the new language APIs
-        isCoreLibraryDesugaringEnabled = true
         encoding = "utf-8"
     }
 
@@ -129,6 +150,10 @@ configure<ApplicationExtension> {
     }
 
     packaging {
+        jniLibs {
+            // Uncompressed, page-aligned native libraries are required for 16 KB page devices.
+            useLegacyPackaging = false
+        }
         resources {
             // remove two files which belong to jsoup
             // no idea how they ended up in the META-INF dir...
@@ -216,9 +241,6 @@ sonar {
 }
 
 dependencies {
-    // Desugaring
-    coreLibraryDesugaring(libs.android.desugar)
-
     // NewPipe libraries
     implementation(projects.shared)
     implementation(libs.newpipe.nanojson)
@@ -227,7 +249,6 @@ dependencies {
 
     // Checkstyle
     checkstyle(libs.puppycrawl.checkstyle)
-    debugImplementation(libs.leakcanary)
     ktlint(libs.pinterest.ktlint)
 
     // AndroidX
@@ -239,7 +260,6 @@ dependencies {
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.livedata)
     implementation(libs.androidx.lifecycle.viewmodel)
-    implementation(libs.androidx.localbroadcastmanager)
     implementation(libs.androidx.media)
     implementation(libs.androidx.preference)
     implementation(libs.androidx.recyclerview)
@@ -248,7 +268,6 @@ dependencies {
     implementation(libs.androidx.sqlite.bundled)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.swiperefreshlayout)
-    implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.work.rxjava3)
     implementation(libs.google.android.material)
@@ -287,7 +306,7 @@ dependencies {
     implementation(libs.lisawray.groupie.viewbinding)
 
     // Image loading
-    implementation(libs.coil.compose)
+    implementation(libs.coil.core)
     implementation(libs.coil.network.okhttp)
 
     // Markdown library for Android

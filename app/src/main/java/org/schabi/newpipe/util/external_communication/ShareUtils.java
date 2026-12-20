@@ -12,7 +12,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
@@ -183,12 +182,10 @@ public final class ShareUtils {
         // is set as handler on Android >= 12, we actually remove the only eligible app
         // for this link, and browsers will not be offered to the user. For that, use
         // `openUrlInBrowser`.)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            chooserIntent.putExtra(
-                    Intent.EXTRA_EXCLUDE_COMPONENTS,
-                    new ComponentName[]{new ComponentName(context, RouterActivity.class)}
-            );
-        }
+        chooserIntent.putExtra(
+                Intent.EXTRA_EXCLUDE_COMPONENTS,
+                new ComponentName[]{new ComponentName(context, RouterActivity.class)}
+        );
 
         // Migrate any clip data and flags from the original intent.
         final int permFlags = intent.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -246,12 +243,8 @@ public final class ShareUtils {
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, title);
         }
 
-        // Content preview in the share sheet has been added in Android 10, so it's not needed to
-        // set a content preview which will be never displayed
-        // See https://developer.android.com/training/sharing/send#adding-rich-content-previews
         // If loading of images has been disabled, don't try to generate a content preview
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && !TextUtils.isEmpty(imagePreviewUrl)
+        if (!TextUtils.isEmpty(imagePreviewUrl)
                 && ImageStrategy.shouldLoadImages()) {
 
             final ClipData clipData = generateClipDataForImagePreview(context, imagePreviewUrl);
@@ -324,10 +317,6 @@ public final class ShareUtils {
 
         try {
             clipboardManager.setPrimaryClip(ClipData.newPlainText(null, text));
-            if (Build.VERSION.SDK_INT < 33) {
-                // Android 13 has its own "copied to clipboard" dialog
-                Toast.makeText(context, R.string.msg_copied, Toast.LENGTH_SHORT).show();
-            }
         } catch (final Exception e) {
             Log.e(TAG, "Error when trying to copy text to clipboard", e);
             Toast.makeText(context, R.string.msg_failed_to_copy, Toast.LENGTH_SHORT).show();

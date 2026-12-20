@@ -781,7 +781,6 @@
     <string name="kao_dialog_more_info">جزییات</string>
     <string name="kao_solution">راهکار</string>
     <string name="search_with_service_name">جست‌وجوی %1$s</string>
-    <string name="api23_requirement_dialog_blogpost">فرستهٔ وبلاگ</string>
     <string name="trending_gaming">داغ‌های بازی</string>
     <string name="trending_podcasts">داغ‌های پادپخش</string>
     <string name="trending_music">آهنگ‌های داغ</string>
@@ -814,7 +813,6 @@
     <string name="account_terminated_service_provides_reason">حساب از بین رفت\n\n‫%1$s این دلیل را گفته: %2$s</string>
     <string name="import_subscriptions_summary">درون‌ریزی اشتراک‌ها از برون‌ریزی پیشین ‪.json‬</string>
     <string name="export_subscriptions_summary">برون‌ریزی اشتراک‌هایتان به پروندهٔ ‪.json‬</string>
-    <string name="api23_requirement_dialog_title">نیوپایپ دارد پشتیبانی از اندروید ۵ را رها می‌کند</string>
     <string name="player_http_invalid_status">هنگام پخش کردن کارساز خطای HTTP ‏%1$s داد</string>
     <string name="permission_display_over_apps_message">برای استفاده از پخش‌کنندهٔ بالاپریدنی %1$s را در فهرست تنظیمات اندروید زیر گزیده و %2$s را به کار بیندازید.</string>
     <string name="channel_tab_podcasts">پادپخش‌ها</string>

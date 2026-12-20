@@ -823,9 +823,6 @@
     <string name="import_subscriptions_summary">Увезете претплати од претходен .json извоз</string>
     <string name="export_subscriptions_summary">Извезете ги вашите претплати во .json датотека</string>
     <string name="import_from_previous_export">Увези од претходен извоз</string>
-    <string name="api23_requirement_dialog_title">NewPipe престанува да го поддржува Android 5</string>
-    <string name="api23_requirement_dialog_message">За жал, NewPipe зависи од неколку библиотеки што престанаа да ги поддржуваат Android 5.0 и 5.1. Затоа следното издание на NewPipe ќе работи само на уреди со Android 6 или понов. Прочитајте повеќе во објавата на блогот.</string>
-    <string name="api23_requirement_dialog_blogpost">Објава на блогот</string>
     <string name="channel_tab_podcasts">Подкасти</string>
     <string name="channel_tab_courses">Курсеви</string>
 </resources>

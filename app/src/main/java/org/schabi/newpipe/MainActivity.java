@@ -27,7 +27,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -44,6 +43,7 @@ import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.Spinner;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -51,7 +51,10 @@ import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
@@ -76,6 +79,7 @@ import org.schabi.newpipe.fragments.MainFragment;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentRepliesFragment;
 import org.schabi.newpipe.fragments.list.search.SearchFragment;
+import org.schabi.newpipe.glass.GlassBackdropBlur;
 import org.schabi.newpipe.local.feed.notifications.NotificationWorker;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.event.OnKeyDownListener;
@@ -85,6 +89,7 @@ import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.migration.MigrationManager;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -163,6 +168,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         super.onCreate(savedInstanceState);
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
         sharedPrefEditor = sharedPreferences.edit();
 
@@ -172,6 +178,9 @@ public class MainActivity extends AppCompatActivity {
                 .getHeaderView(0));
         toolbarLayoutBinding = mainBinding.toolbarLayout;
         setContentView(mainBinding.getRoot());
+
+        setupEdgeToEdgeInsets();
+        setupOnBackPressedCallback();
 
         if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
             initFragments();
@@ -204,7 +213,6 @@ public class MainActivity extends AppCompatActivity {
         // We want every release build (nightly, nightly-refactor) to show the popup
         if (!DEBUG) {
             showKeepAndroidDialog();
-            showApi23RequirementDialog();
         }
 
         MigrationManager.showUserInfoIfPresent(this);
@@ -251,10 +259,16 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDrawerOpened(final View drawerView) {
                 lastService = ServiceHelper.getSelectedServiceId(MainActivity.this);
+                // Real backdrop blur: blur the content behind the drawer (the coordinator),
+                // never the drawer itself. The dp wrapper converts to pixels; the call is a
+                // no-op when the glass policy disables blur (battery saver, high temperature,
+                // low memory, ...).
+                GlassBackdropBlur.applyDp(getDrawerBlurTarget(), 24f);
             }
 
             @Override
             public void onDrawerClosed(final View drawerView) {
+                GlassBackdropBlur.clear(getDrawerBlurTarget());
                 if (servicesShown) {
                     toggleServices();
                 }
@@ -266,6 +280,17 @@ public class MainActivity extends AppCompatActivity {
 
         drawerLayoutBinding.navigation.setNavigationItemSelectedListener(this::drawerItemSelected);
         setupDrawerHeader();
+    }
+
+    /**
+     * The content root that is blurred while the navigation drawer is open: the coordinator that
+     * holds the aurora backdrop, the toolbar and the fragments. The drawer itself is a sibling of
+     * this view and is therefore not blurred.
+     *
+     * @return the view to apply the drawer backdrop blur to
+     */
+    private View getDrawerBlurTarget() {
+        return mainBinding.getRoot().getChildAt(0);
     }
 
     /**
@@ -504,6 +529,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        // Never leave a RenderEffect blur behind when the activity is destroyed with the drawer
+        // still open.
+        GlassBackdropBlur.clear(getDrawerBlurTarget());
         super.onDestroy();
         if (!isChangingConfigurations()) {
             StateSaver.clearStateFiles();
@@ -522,6 +550,8 @@ public class MainActivity extends AppCompatActivity {
         // Close drawer on return, and don't show animation,
         // so it looks like the drawer isn't open when the user returns to MainActivity
         mainBinding.getRoot().closeDrawer(GravityCompat.START, false);
+        // In case the activity was paused with the drawer open, make sure the blur is gone.
+        GlassBackdropBlur.clear(getDrawerBlurTarget());
         try {
             final int selectedServiceId = ServiceHelper.getSelectedServiceId(this);
             final String selectedServiceName = NewPipe.getService(selectedServiceId)
@@ -594,59 +624,116 @@ public class MainActivity extends AppCompatActivity {
         return super.onKeyDown(keyCode, event);
     }
 
-    @Override
-    public void onBackPressed() {
-        if (DEBUG) {
-            Log.d(TAG, "onBackPressed() called");
-        }
-
-        if (DeviceUtils.isTv(this)) {
-            if (mainBinding.getRoot().isDrawerOpen(drawerLayoutBinding.navigation)) {
-                mainBinding.getRoot().closeDrawers();
-                return;
-            }
-        }
-
-        // In case bottomSheet is not visible on the screen or collapsed we can assume that the user
-        // interacts with a fragment inside fragment_holder so all back presses should be
-        // handled by it
-        if (bottomSheetHiddenOrCollapsed()) {
-            final FragmentManager fm = getSupportFragmentManager();
-            final Fragment fragment = fm.findFragmentById(R.id.fragment_holder);
-            // If current fragment implements BackPressable (i.e. can/wanna handle back press)
-            // delegate the back press to it
-            if (fragment instanceof BackPressable) {
-                if (((BackPressable) fragment).onBackPressed()) {
-                    return;
+    private void setupOnBackPressedCallback() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (DEBUG) {
+                    Log.d(TAG, "handleOnBackPressed() called");
                 }
-            } else if (fragment instanceof CommentRepliesFragment) {
-                // expand DetailsFragment if CommentRepliesFragment was opened
-                // to show the top level comments again
-                // Expand DetailsFragment if CommentRepliesFragment was opened
-                // and no other CommentRepliesFragments are on top of the back stack
-                // to show the top level comments again.
-                openDetailFragmentFromCommentReplies(fm, false);
-            }
 
-        } else {
-            final Fragment fragmentPlayer = getSupportFragmentManager()
-                    .findFragmentById(R.id.fragment_player_holder);
-            // If current fragment implements BackPressable (i.e. can/wanna handle back press)
-            // delegate the back press to it
-            if (fragmentPlayer instanceof BackPressable) {
-                if (!((BackPressable) fragmentPlayer).onBackPressed()) {
-                    BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder)
-                            .setState(BottomSheetBehavior.STATE_COLLAPSED);
+                if (DeviceUtils.isTv(MainActivity.this)) {
+                    if (mainBinding.getRoot().isDrawerOpen(drawerLayoutBinding.navigation)) {
+                        mainBinding.getRoot().closeDrawers();
+                        return;
+                    }
                 }
-                return;
-            }
-        }
 
-        if (getSupportFragmentManager().getBackStackEntryCount() == 1) {
-            finish();
-        } else {
-            super.onBackPressed();
-        }
+                // In case bottomSheet is not visible on the screen or collapsed we can assume
+                // that the user interacts with a fragment inside fragment_holder so all back
+                // presses should be handled by it
+                if (bottomSheetHiddenOrCollapsed()) {
+                    final FragmentManager fm = getSupportFragmentManager();
+                    final Fragment fragment = fm.findFragmentById(R.id.fragment_holder);
+                    // If current fragment implements BackPressable (i.e. can/wanna handle back
+                    // press) delegate the back press to it
+                    if (fragment instanceof BackPressable) {
+                        if (((BackPressable) fragment).onBackPressed()) {
+                            return;
+                        }
+                    } else if (fragment instanceof CommentRepliesFragment) {
+                        // expand DetailsFragment if CommentRepliesFragment was opened
+                        // to show the top level comments again
+                        // Expand DetailsFragment if CommentRepliesFragment was opened
+                        // and no other CommentRepliesFragments are on top of the back stack
+                        // to show the top level comments again.
+                        openDetailFragmentFromCommentReplies(fm, false);
+                    }
+
+                } else {
+                    final Fragment fragmentPlayer = getSupportFragmentManager()
+                            .findFragmentById(R.id.fragment_player_holder);
+                    // If current fragment implements BackPressable (i.e. can/wanna handle back
+                    // press) delegate the back press to it
+                    if (fragmentPlayer instanceof BackPressable) {
+                        if (!((BackPressable) fragmentPlayer).onBackPressed()) {
+                            BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder)
+                                    .setState(BottomSheetBehavior.STATE_COLLAPSED);
+                        }
+                        return;
+                    }
+                }
+
+                if (getSupportFragmentManager().getBackStackEntryCount() == 1) {
+                    finish();
+                } else {
+                    // Let the default back handling pop the fragment back stack (or finish the
+                    // activity). Disable this callback while delegating, otherwise it would
+                    // intercept the back press again and recurse.
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
+    }
+
+    /**
+     * Makes the activity draw edge-to-edge while keeping the aurora backdrop visible behind the
+     * system bars.
+     *
+     * <p>The insets are not applied to the root layout, because that would clip the aurora
+     * backdrop. Instead, the toolbar is padded by the top inset, the fragment container is moved
+     * below the toolbar plus the top inset and is padded by the remaining insets, and the drawer
+     * is padded as a whole.</p>
+     */
+    private void setupEdgeToEdgeInsets() {
+        // The px height of ?attr/actionBarSize, used by the toolbar and by fragment_holder.
+        final int actionBarSize = toolbarLayoutBinding.toolbar.getLayoutParams().height;
+
+        // Move the toolbar below the status bar / cutout. The LinearLayout that wraps the
+        // toolbar gets the padding, so the toolbar itself keeps its actionBarSize height.
+        EdgeToEdgeUtils.applySystemBarPadding(toolbarLayoutBinding.getRoot(), false);
+
+        // Put the listener on the drawer layout root: the insets of the coordinator's children
+        // may be consumed (e.g. by the player controls), which would prevent the drawer from
+        // receiving them if it relied on the default dispatch. This listener is always called
+        // with the original insets before the children are dispatched to.
+        ViewCompat.setOnApplyWindowInsetsListener(mainBinding.getRoot(), (view, windowInsets) -> {
+            final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+
+            // The drawer is a full-height surface: pad it so its header and menu are not
+            // covered by the status bar, navigation bar or a cutout.
+            drawerLayoutBinding.navigation.setPadding(
+                    insets.left, insets.top, insets.right, insets.bottom);
+
+            // The fragment container starts below the toolbar (which is pushed down by the
+            // status bar inset) and is padded by the remaining insets. The extra bottom padding
+            // is reserved by VideoDetailFragment for the mini player.
+            final View fragmentHolder = mainBinding.fragmentHolder;
+            final ViewGroup.MarginLayoutParams layoutParams =
+                    (ViewGroup.MarginLayoutParams) fragmentHolder.getLayoutParams();
+            final int topMargin = actionBarSize + insets.top;
+            if (layoutParams.topMargin != topMargin) {
+                layoutParams.topMargin = topMargin;
+                fragmentHolder.setLayoutParams(layoutParams);
+            }
+            fragmentHolder.setPadding(insets.left, 0, insets.right,
+                    insets.bottom + EdgeToEdgeUtils.getExtraBottomPadding(fragmentHolder));
+
+            return windowInsets;
+        });
     }
 
     @Override
@@ -1025,33 +1112,5 @@ public class MainActivity extends AppCompatActivity {
         } else {
             return kaoBaseUrl;
         }
-    }
-
-    private void showApi23RequirementDialog() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return; // only show dialog on the devices that will stop being supported
-        }
-
-        final var prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        final var shownKey = getString(R.string.api23_requirement_dialog_shown_key);
-        if (prefs.getBoolean(shownKey, false)) {
-            return; // dialog was already shown in the past, no need to show it again
-        }
-
-        final var dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.api23_requirement_dialog_title)
-                .setCancelable(false)
-                .setMessage(R.string.api23_requirement_dialog_message)
-                .setPositiveButton(android.R.string.ok, (d, w) -> prefs.edit()
-                        .putBoolean(shownKey, true)
-                        .apply())
-                .setNegativeButton(R.string.api23_requirement_dialog_blogpost, null)
-                .show();
-
-        // If we use setNegativeButton, dialog will close after pressing the button,
-        // but we want it to close only when positive button is pressed
-        final var blogpostUrl = "https://newpipe.net/blog/pinned/announcement/drop-android-5/";
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-                .setOnClickListener(v -> ShareUtils.openUrlInBrowser(this, blogpostUrl));
     }
 }

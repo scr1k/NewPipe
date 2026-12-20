@@ -805,9 +805,6 @@
     <string name="youtube_player_http_403">再生中にサーバーからHTTPエラー403を受信しました。IPアドレスのブロックまたはストリーミングURLの難読化解除に関する問題が原因である可能性があります</string>
     <string name="sign_in_confirm_not_bot_error">%1$sは、リクエスト元がボットではないことを確認するためにログインを求め、データの提供を拒否しました。\n\nお使いのIPアドレスが%1$sによって一時的にブロックされている可能性があります。しばらく待つか、別のIPアドレスに切り替えてください（たとえば、VPNのオンとオフを切り替えるか、Wi-Fiからモバイルデータ通信に切り替えます）。\n\n詳しくは <a href="%2$s">こちらのFAQ項目</a> をご覧ください。</string>
     <string name="unsupported_content_in_country">このコンテンツは、現在選択されているコンテンツの国では利用できません。\n\n設定 &gt; コンテンツ &gt; デフォルトのコンテンツの国から選択を変更してください。</string>
-    <string name="api23_requirement_dialog_title">NewPipeはAndroid 5のサポートを終了します</string>
-    <string name="api23_requirement_dialog_message">残念ながら、NewPipeが依存している一部のライブラリでAndroid 5.0および5.1のサポートが終了しました。そのため、次回リリースのNewPipeはAndroid 6以降の端末でのみ動作します。詳しくはブログ記事をご覧ください。</string>
-    <string name="api23_requirement_dialog_blogpost">ブログ記事</string>
     <string name="channel_tab_podcasts">ポッドキャスト</string>
     <string name="channel_tab_courses">コース</string>
     <string name="kao_dialog_warning">GoogleはAndroid開発者の新たな確認要件の適用を開始しました。これにより、ブラジル、インドネシア、シンガポール、タイでNewPipeのインストールが難しくなっており、2027年には世界全体への適用が予定されています。\n\nこの要件が変更されない限り、近い将来、認定済みAndroid端末へのNewPipeのインストールが困難、または不可能になる可能性があります。</string>

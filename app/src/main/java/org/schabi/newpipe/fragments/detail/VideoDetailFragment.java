@@ -22,10 +22,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.database.ContentObserver;
-import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -38,6 +36,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
@@ -53,6 +52,11 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -107,6 +111,7 @@ import org.schabi.newpipe.player.ui.MainPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
@@ -675,6 +680,7 @@ public final class VideoDetailFragment
             }
         });
 
+        setupEdgeToEdgeInsets();
         setupBottomPlayer();
         if (!playerHolder.isBound()) {
             setHeightThumbnail();
@@ -1925,6 +1931,9 @@ public final class VideoDetailFragment
         } else {
             showSystemUi();
         }
+        // In fullscreen the detail page must be laid out behind the system bars; outside of
+        // fullscreen its bottom has to be padded by the navigation bar inset.
+        ViewCompat.requestApplyInsets(binding.getRoot());
 
         if (binding.relatedItemsLayout != null) {
             if (showRelatedItems) {
@@ -1992,15 +2001,16 @@ public final class VideoDetailFragment
             return;
         }
 
-        // Prevent jumping of the player on devices with cutout
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            activity.getWindow().getAttributes().layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
-        }
-        activity.getWindow().getDecorView().setSystemUiVisibility(0);
-        activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        activity.getWindow().setStatusBarColor(
-                ContextCompat.getColor(requireContext(), R.color.glass_status_bar));
+        // Modern replacement for setSystemUiVisibility(0) + FLAG_FULLSCREEN: show the bars again
+        // and let them behave normally (non-immersive). The window is already edge-to-edge, so
+        // no layout flags are needed; the insets listeners of the activities and of the player
+        // keep the content clear of the bars.
+        final Window window = activity.getWindow();
+        final WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+        controller.show(WindowInsetsCompat.Type.systemBars());
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
     }
 
     private void hideSystemUi() {
@@ -2012,30 +2022,66 @@ public final class VideoDetailFragment
             return;
         }
 
-        // Prevent jumping of the player on devices with cutout
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            activity.getWindow().getAttributes().layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        // Modern replacement for the deprecated SYSTEM_UI_FLAG_LAYOUT_* / FULLSCREEN /
+        // HIDE_NAVIGATION / IMMERSIVE_STICKY flags. Edge-to-edge layout is always on (the app
+        // targets Android 15), so hiding the bars with the sticky-swipe behavior is enough.
+        // In multi-window mode the status bar is left visible, as before.
+        final Window window = activity.getWindow();
+        final WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        controller.hide(WindowInsetsCompat.Type.navigationBars());
+        if (!DeviceUtils.isInMultiWindow(activity)) {
+            controller.hide(WindowInsetsCompat.Type.statusBars());
         }
-        int visibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+    }
 
-        // In multiWindow mode status bar is not transparent for devices with cutout
-        // if I include this flag. So without it is better in this case
-        final boolean isInMultiWindow = DeviceUtils.isInMultiWindow(activity);
-        if (!isInMultiWindow) {
-            visibility |= View.SYSTEM_UI_FLAG_FULLSCREEN;
-        }
-        activity.getWindow().getDecorView().setSystemUiVisibility(visibility);
+    /**
+     * Applies the system bar insets to the detail page, which lives in the edge-to-edge
+     * {@code fragment_player_holder} bottom sheet.
+     *
+     * <p>Outside of fullscreen the bottom (and the left/right sides, e.g. with a landscape
+     * navigation bar) is padded so the tabs, the comments and the mini player overlay are not
+     * covered. The top is deliberately not padded: the thumbnail may draw behind the status bar,
+     * while the player controls handle their own top inset. In fullscreen all padding is removed
+     * so the video can use the whole display.</p>
+     *
+     * <p>The bottom sheet's peek height (the mini player) has to include the navigation bar
+     * inset, because the overlay is anchored to the bottom of this view.</p>
+     */
+    private void setupEdgeToEdgeInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            final boolean fullscreen = isFullscreen();
+            final int left = fullscreen ? 0 : insets.left;
+            final int right = fullscreen ? 0 : insets.right;
+            final int bottom = fullscreen ? 0 : insets.bottom;
+            if (view.getPaddingLeft() != left || view.getPaddingRight() != right
+                    || view.getPaddingBottom() != bottom) {
+                view.setPadding(left, 0, right, bottom);
+            }
+            if (bottomSheetBehavior != null
+                    && bottomSheetState != BottomSheetBehavior.STATE_HIDDEN) {
+                final int peekHeight = getResources()
+                        .getDimensionPixelSize(R.dimen.mini_player_height) + insets.bottom;
+                if (bottomSheetBehavior.getPeekHeight() != peekHeight) {
+                    bottomSheetBehavior.setPeekHeight(peekHeight);
+                }
+            }
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(binding.getRoot());
+    }
 
-        if (isInMultiWindow || isFullscreen()) {
-            activity.getWindow().setStatusBarColor(Color.TRANSPARENT);
-            activity.getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        }
-        activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+    /**
+     * @return the mini player peek height including the bottom system bar inset
+     */
+    private int getMiniPlayerPeekHeight() {
+        return getResources().getDimensionPixelSize(R.dimen.mini_player_height)
+                + EdgeToEdgeUtils.getSystemBarBottomInset(requireActivity());
     }
 
     // Listener implementation
@@ -2331,13 +2377,13 @@ public final class VideoDetailFragment
         } else {
             newBottomPadding = peekHeight;
         }
-        if (holder.getPaddingBottom() == newBottomPadding) {
+        if (EdgeToEdgeUtils.getExtraBottomPadding(holder) == newBottomPadding) {
             return;
         }
-        holder.setPadding(holder.getPaddingLeft(),
-                holder.getPaddingTop(),
-                holder.getPaddingRight(),
-                newBottomPadding);
+        // MainActivity applies the bottom system bar inset to the fragment container; only add
+        // the mini player height on top of it, so the list can be scrolled above the mini
+        // player even when it sits above the navigation bar.
+        EdgeToEdgeUtils.setExtraBottomPadding(holder, newBottomPadding);
     }
 
     private void setupBottomPlayer() {
@@ -2350,7 +2396,7 @@ public final class VideoDetailFragment
         bottomSheetBehavior.setState(lastStableBottomSheetState);
         updateBottomSheetState(lastStableBottomSheetState);
 
-        final int peekHeight = getResources().getDimensionPixelSize(R.dimen.mini_player_height);
+        final int peekHeight = getMiniPlayerPeekHeight();
         if (bottomSheetState != BottomSheetBehavior.STATE_HIDDEN) {
             manageSpaceAtTheBottom(false);
             bottomSheetBehavior.setPeekHeight(peekHeight);
@@ -2380,7 +2426,7 @@ public final class VideoDetailFragment
                         moveFocusToMainFragment(false);
                         manageSpaceAtTheBottom(false);
 
-                        bottomSheetBehavior.setPeekHeight(peekHeight);
+                        bottomSheetBehavior.setPeekHeight(getMiniPlayerPeekHeight());
                         // Disable click because overlay buttons located on top of buttons
                         // from the player
                         setOverlayElementsClickable(false);
@@ -2400,7 +2446,7 @@ public final class VideoDetailFragment
                         moveFocusToMainFragment(true);
                         manageSpaceAtTheBottom(false);
 
-                        bottomSheetBehavior.setPeekHeight(peekHeight);
+                        bottomSheetBehavior.setPeekHeight(getMiniPlayerPeekHeight());
 
                         // Re-enable clicks
                         setOverlayElementsClickable(true);

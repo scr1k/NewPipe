@@ -788,9 +788,6 @@
 
     <string name="kao_dialog_more_info">Chi tiết</string>
     <string name="kao_solution">Giải pháp</string>
-    <string name="api23_requirement_dialog_title">NewPipe sẽ ngừng hỗ trợ phiên bản Android 5.x vào bản cập nhật sau</string>
-    <string name="api23_requirement_dialog_message">Vì NewPipe phụ thuộc vào vài libs của Google nhưng đã ngừng hỗ trợ cho Android 5.x. Bản cập nhật sau sẽ chỉ hỗ trợ cho Android 6 trở lên, thật đáng tiếc. Chi tiết tại blog của NewPipe.</string>
-    <string name="api23_requirement_dialog_blogpost">Bài đăng</string>
     <plurals name="export_subscriptions">
         <item quantity="other">Nhập/Xuất kênh đăng ký</item>
     </plurals>

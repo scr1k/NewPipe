@@ -805,9 +805,6 @@
     <string name="export_subscriptions_summary">匯出您的訂閱至 .json 檔案</string>
     <string name="import_subscriptions_summary">從先前匯出的 .json 匯入訂閱</string>
     <string name="import_from_previous_export">從先前的匯出檔案匯入</string>
-    <string name="api23_requirement_dialog_title">NewPipe 即將停止支援 Android 5</string>
-    <string name="api23_requirement_dialog_blogpost">部落格文章</string>
-    <string name="api23_requirement_dialog_message">不幸的是，NewPipe 依賴的一些函式庫已停止支援 Android 5.0 和 5.1。因此，下一個版本的 NewPipe 將只能在 Android 6 或更高版本的裝置上運作，非常遺憾。更多資訊請參閱部落格文章。</string>
     <string name="channel_tab_podcasts">Podcast</string>
     <string name="channel_tab_courses">課程</string>
     <string name="kao_dialog_warning">Google 已開始實施一項新的 Android 開發者驗證要求，這使得在巴西、印尼、新加坡與泰國安裝 NewPipe 變得更加困難，且預計將於2027年在全球全面推行。\n\n除非相關要求有所變更，否則在不久的將來，NewPipe 可能變得更難甚至無法安裝在經過認證的 Android 裝置上。</string>

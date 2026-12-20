@@ -5,12 +5,9 @@ import static org.schabi.newpipe.player.notification.NotificationConstants.ACTIO
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
-import android.widget.CheckBox;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -20,8 +17,6 @@ import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.player.notification.NotificationConstants;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.IntStream;
 
 public class NotificationActionsPreference extends Preference {
@@ -33,7 +28,6 @@ public class NotificationActionsPreference extends Preference {
 
 
     private NotificationSlot[] notificationSlots;
-    private List<Integer> compactSlots;
 
 
     ////////////////////////////////////////////////////////////////////////////
@@ -44,10 +38,8 @@ public class NotificationActionsPreference extends Preference {
     public void onBindViewHolder(@NonNull final PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ((TextView) holder.itemView.findViewById(R.id.summary))
-                    .setText(R.string.notification_actions_summary_android13);
-        }
+        ((TextView) holder.itemView.findViewById(R.id.summary))
+                .setText(R.string.notification_actions_summary_android13);
 
         holder.itemView.setClickable(false);
         setupActions(holder.itemView);
@@ -68,27 +60,9 @@ public class NotificationActionsPreference extends Preference {
     ////////////////////////////////////////////////////////////////////////////
 
     private void setupActions(@NonNull final View view) {
-        compactSlots = new ArrayList<>(NotificationConstants.getCompactSlotsFromPreferences(
-                getContext(), getSharedPreferences()));
         notificationSlots = IntStream.range(0, 5)
-                .mapToObj(i -> new NotificationSlot(getContext(), getSharedPreferences(), i, view,
-                        compactSlots.contains(i), this::onToggleCompactSlot))
+                .mapToObj(i -> new NotificationSlot(getContext(), getSharedPreferences(), i, view))
                 .toArray(NotificationSlot[]::new);
-    }
-
-    private void onToggleCompactSlot(final int i, final CheckBox checkBox) {
-        if (checkBox.isChecked()) {
-            compactSlots.remove((Integer) i);
-        } else if (compactSlots.size() < 3) {
-            compactSlots.add(i);
-        } else {
-            Toast.makeText(getContext(),
-                    R.string.notification_actions_at_most_three,
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        checkBox.toggle();
     }
 
 
@@ -97,14 +71,8 @@ public class NotificationActionsPreference extends Preference {
     ////////////////////////////////////////////////////////////////////////////
 
     private void saveChanges() {
-        if (compactSlots != null && notificationSlots != null) {
+        if (notificationSlots != null) {
             final SharedPreferences.Editor editor = getSharedPreferences().edit();
-
-            for (int i = 0; i < 3; i++) {
-                editor.putInt(getContext().getString(
-                        NotificationConstants.SLOT_COMPACT_PREF_KEYS[i]),
-                        (i < compactSlots.size() ? compactSlots.get(i) : -1));
-            }
 
             for (int i = 0; i < 5; i++) {
                 editor.putInt(getContext().getString(NotificationConstants.SLOT_PREF_KEYS[i]),

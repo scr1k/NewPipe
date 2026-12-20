@@ -22,6 +22,17 @@ import kotlinx.serialization.json.put
 internal class TranslationResponseException(message: String) : Exception(message)
 
 /**
+ * A system + user prompt pair for one translation batch.
+ *
+ * Shared by the HTTP providers ([SubtitleTranslationProtocol.buildRequestBody]) and the
+ * on-device llama.cpp client so the model sees exactly the same instructions and JSON contract.
+ */
+data class TranslationChatPrompt(
+    val system: String,
+    val user: String
+)
+
+/**
  * Builds OpenAI-compatible chat-completions requests and parses the model's JSON answer.
  *
  * The subtitle text is explicitly marked as untrusted data in the system prompt so that
@@ -49,13 +60,16 @@ object SubtitleTranslationProtocol {
         - Include every id from the input exactly once and nothing else.
     """.trimIndent()
 
-    @Suppress("LongParameterList")
-    fun buildRequestBody(
-        model: String,
+    /**
+     * Builds the system and user prompts for a batch of subtitle cues.
+     *
+     * The on-device provider feeds these into the model's own chat template; the HTTP providers
+     * wrap the same two strings into a chat-completions request in [buildRequestBody].
+     */
+    fun buildChatPrompt(
         targetLanguage: TranslationLanguage,
-        texts: List<String>,
-        includeJsonMode: Boolean = true
-    ): String {
+        texts: List<String>
+    ): TranslationChatPrompt {
         val cues = buildJsonArray {
             texts.forEachIndexed { index, text ->
                 add(
@@ -75,17 +89,28 @@ object SubtitleTranslationProtocol {
             append(cues.toString())
             append("\n\nReturn only the JSON object described in the system prompt.")
         }
+        return TranslationChatPrompt(system = systemPrompt, user = userPrompt)
+    }
+
+    @Suppress("LongParameterList")
+    fun buildRequestBody(
+        model: String,
+        targetLanguage: TranslationLanguage,
+        texts: List<String>,
+        includeJsonMode: Boolean = true
+    ): String {
+        val prompt = buildChatPrompt(targetLanguage, texts)
         val messages = buildJsonArray {
             add(
                 buildJsonObject {
                     put("role", "system")
-                    put("content", systemPrompt)
+                    put("content", prompt.system)
                 }
             )
             add(
                 buildJsonObject {
                     put("role", "user")
-                    put("content", userPrompt)
+                    put("content", prompt.user)
                 }
             )
         }

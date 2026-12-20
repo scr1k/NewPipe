@@ -36,6 +36,7 @@
         android:label="@string/app_name"
         android:logo="@mipmap/ic_launcher"
         android:resizeableActivity="true"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/OpeningTheme"
         android:usesCleartextTraffic="true"
         android:memtagMode="async"
@@ -91,7 +92,8 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
-            android:label="@string/settings" />
+            android:label="@string/settings"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".settings.SubtitleTranslationSettingsActivity"

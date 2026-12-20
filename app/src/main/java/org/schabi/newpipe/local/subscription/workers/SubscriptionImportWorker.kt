@@ -8,7 +8,6 @@ package org.schabi.newpipe.local.subscription.workers
 
 import android.content.Context
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-import android.os.Build
 import android.os.Parcelable
 import android.util.Log
 import android.widget.Toast
@@ -181,17 +180,10 @@ class SubscriptionImportWorker(
             ).apply {
                 if (progress > 0 && maxProgress > 0) {
                     val progressText = "$progress/$maxProgress"
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        setSubText(progressText)
-                    } else {
-                        setContentInfo(progressText)
-                    }
+                    setSubText(progressText)
                 }
             }.build()
-        val serviceType = when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            else -> 0
-        }
+        val serviceType = FOREGROUND_SERVICE_TYPE_DATA_SYNC
 
         return ForegroundInfo(NOTIFICATION_ID, notification, serviceType)
     }

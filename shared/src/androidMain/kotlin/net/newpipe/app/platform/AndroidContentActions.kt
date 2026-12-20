@@ -10,7 +10,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -30,14 +29,10 @@ class AndroidContentActions(private val context: Context) : ContentActions {
 
     private val host: ContentHost? = loadHost(context, HOST_CLASS)
 
-    // Android 13 moved per-app languages into the system settings
-    override val usesSystemAppLanguageSettings: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    // Per-app languages live in system settings on Android 15+.
+    override val usesSystemAppLanguageSettings: Boolean = true
 
     override fun systemAppLanguageName(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return null
-        }
         val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
         return if (locales.isEmpty) null else locales[0].displayName
     }

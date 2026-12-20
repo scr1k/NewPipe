@@ -856,9 +856,6 @@
     <string name="import_subscriptions_summary">Імпорт підписок із попереднього експорту .json</string>
     <string name="export_subscriptions_summary">Експорт підписок у файл .json</string>
     <string name="import_from_previous_export">Імпорт із попереднього експорту</string>
-    <string name="api23_requirement_dialog_title">NewPipe припиняє підтримку Android 5</string>
-    <string name="api23_requirement_dialog_message">На жаль, NewPipe залежить від кількох бібліотек, які припинили підтримку Android 5.0 і 5.1. Тому наступна версія NewPipe працюватиме лише на пристроях з Android 6 або новішою версією. Докладніше читайте в дописі в блозі.</string>
-    <string name="api23_requirement_dialog_blogpost">Допис у блозі</string>
     <string name="channel_tab_podcasts">Подкасти</string>
     <string name="channel_tab_courses">Курси</string>
     <string name="kao_dialog_warning">Google почала запроваджувати нову вимогу щодо верифікації розробників Android, через яку встановлення NewPipe стало складнішим у Бразилії, Індонезії, Сінгапурі та Таїланді. Глобальне впровадження заплановане на 2027 рік.\n\nЯкщо вимоги не буде змінено, найближчим часом встановлення NewPipe на сертифіковані пристрої Android може стати складнішим або взагалі неможливим.</string>

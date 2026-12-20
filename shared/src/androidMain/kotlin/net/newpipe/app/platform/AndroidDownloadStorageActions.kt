@@ -10,7 +10,6 @@ import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
@@ -34,8 +33,7 @@ class AndroidDownloadStorageActions(context: Context) : DownloadStorageActions {
     override val useStorageAccessFramework: Boolean
         get() = host?.useStorageAccessFramework ?: true
 
-    override val isStorageAccessFrameworkConfigurable: Boolean
-        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+    override val isStorageAccessFrameworkConfigurable: Boolean = false
 
     override fun defaultDownloadFolders() = DownloadFolders(
         video = newPipeFolderIn(Environment.DIRECTORY_MOVIES),

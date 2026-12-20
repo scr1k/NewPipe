@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <org.schabi.newpipe.views.LiquidGlassBackdropView
+        <org.schabi.newpipe.glass.GlassBackdropView
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 

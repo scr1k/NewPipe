@@ -8,8 +8,6 @@ package net.newpipe.app.platform
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.provider.Settings as AndroidSettings
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
@@ -22,11 +20,9 @@ class AndroidNotificationActions(private val context: Context) : NotificationAct
 
     private val host: NotificationHost? = loadHost(context, HOST_CLASS)
 
-    override val isPlayerNotificationExempt: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    override val isPlayerNotificationExempt: Boolean = true
 
-    override val hasSystemMediaControls: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    override val hasSystemMediaControls: Boolean = true
 
     override fun recreatePlayerNotification() {
         host?.recreatePlayerNotification()
@@ -35,15 +31,8 @@ class AndroidNotificationActions(private val context: Context) : NotificationAct
     override fun areNotificationsEnabledOnDevice(): Boolean = host?.areNotificationsEnabledOnDevice() ?: true
 
     override fun openSystemNotificationSettings() {
-        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName)
-        } else {
-            Intent(
-                AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts(SCHEME_PACKAGE, context.packageName, null)
-            )
-        }
+        val intent = Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName)
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (exception: ActivityNotFoundException) {
@@ -68,6 +57,5 @@ class AndroidNotificationActions(private val context: Context) : NotificationAct
 
     private companion object {
         const val HOST_CLASS = "org.schabi.newpipe.settings.ComposeNotificationHost"
-        const val SCHEME_PACKAGE = "package"
     }
 }

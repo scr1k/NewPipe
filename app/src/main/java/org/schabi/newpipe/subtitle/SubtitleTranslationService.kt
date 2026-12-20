@@ -6,6 +6,8 @@
 package org.schabi.newpipe.subtitle
 
 import kotlinx.coroutines.CancellationException
+import org.schabi.newpipe.subtitle.ondevice.OnDeviceTranslationClient
+import org.schabi.newpipe.subtitle.ondevice.OnDeviceTranslationException
 
 /**
  * Result of translating one or more visible subtitle cues.
@@ -29,7 +31,8 @@ data class TranslationOutcome(
  * responses are never cached. The cache is intentionally process-local and bounded.
  */
 class SubtitleTranslationService(
-    private val client: OpenAiCompatibleClient = OpenAiCompatibleClient()
+    private val client: OpenAiCompatibleClient = OpenAiCompatibleClient(),
+    private val onDeviceClient: OnDeviceTranslationClient = OnDeviceTranslationClient()
 ) {
     suspend fun translate(
         config: SubtitleTranslationConfig,
@@ -60,10 +63,18 @@ class SubtitleTranslationService(
         }
 
         val translated = try {
-            client.translate(config, missing)
+            if (config.provider == TranslationProvider.ON_DEVICE) {
+                // On-device GGUF inference through llama.cpp: no network, no local server.
+                // Shares the same prompt, JSON answer contract and error mapping.
+                onDeviceClient.translate(config, missing)
+            } else {
+                client.translate(config, missing)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: TranslationException) {
+            return failure(config, e.failure)
+        } catch (e: OnDeviceTranslationException) {
             return failure(config, e.failure)
         } catch (_: Exception) {
             return failure(config, TranslationFailure.UNKNOWN)
@@ -115,6 +126,13 @@ class SubtitleTranslationService(
     }
 
     private fun cachePrefix(config: SubtitleTranslationConfig): String {
+        if (config.provider == TranslationProvider.ON_DEVICE) {
+            return listOf(
+                config.provider.id,
+                config.onDeviceModelPath.trim(),
+                config.targetLanguage
+            ).joinToString("|")
+        }
         return listOf(
             config.provider.id,
             chatCompletionsEndpoint(config.activeBaseUrl()),

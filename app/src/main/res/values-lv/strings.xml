@@ -837,9 +837,6 @@
     </plurals>
     <string name="import_subscriptions_summary">Ievieto abonementus no iepriekšējās .json izgūšanas</string>
     <string name="export_subscriptions_summary">Izgūt savus abonementus .json datnē</string>
-    <string name="api23_requirement_dialog_title">NewPipe pārtrauc Android 5 atbalstu</string>
-    <string name="api23_requirement_dialog_message">Diemžēl NewPipe paļaujas uz dažām bibliotēkām, kuras ir pārtraukušas Android 5.0 un 5.1 atbalstu. Tāpēc nākamā NewPipe versija diemžēl darbosies tikai ierīcēs ar Android 6 vai jaunāku versiju. Sīkāka informācija ir pieejama emuāra rakstā.</string>
-    <string name="api23_requirement_dialog_blogpost">Emuāra raksts</string>
     <string name="unsupported_content_in_country">Šis saturs nepieejams pašlaik iestatītajai satura valstij.\n\nNomainīt iestatīto satura valsti variet zem \"Iestatījumi &gt; Saturs &gt; Vēlamā satura valsts\".</string>
     <string name="sign_in_confirm_not_bot_error">%1$s atteicās sniegt datus un pieprasa pieteikšanos, lai apstiprinātu, ka pieprasītājs nav robots.\n\nIespējams, ka %1$s ir īslaicīgi bloķējis jūsu IP adresi. Variet kādu laiku pagaidīt vai pārslēgties uz citu IP adresi (piemēram, ieslēdzot/izslēdzot VPN vai pārslēdzoties no Wi-Fi uz mobilajiem datiem).\n\nLūdzu, skatiet <a href="%2$s">šo BUJ sadaļu</a>, lai iegūtu vairāk informācijas.</string>
     <string name="channel_tab_podcasts">Raidieraksti</string>

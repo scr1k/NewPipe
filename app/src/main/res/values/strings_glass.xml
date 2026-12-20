@@ -7,6 +7,7 @@
     <string name="ai_translate_status_loading">✦ %1$s · Translating…</string>
     <string name="ai_translate_status_done">✦ %1$s · AI translation</string>
     <string name="ai_translate_provider_local_short">Local model</string>
+    <string name="ai_translate_provider_ondevice_short">On-device</string>
 
     <string name="ai_translate_error_not_configured">AI subtitle translation is not configured. Open settings to set it up.</string>
     <string name="ai_translate_error_invalid_url">The service address is invalid. Check AI subtitle translation settings.</string>
@@ -20,6 +21,13 @@
     <string name="ai_translate_error_server">The translation service is temporarily unavailable. Tap to retry.</string>
     <string name="ai_translate_error_request_rejected">The request was rejected. Check the model name and endpoint.</string>
     <string name="ai_translate_error_invalid_response">The translation response was malformed. Tap to retry.</string>
+    <string name="ai_translate_error_model_missing">No local model is imported. Import a GGUF model in AI subtitle translation settings.</string>
+    <string name="ai_translate_error_model_invalid">The imported file is not a valid GGUF model.</string>
+    <string name="ai_translate_error_model_load_failed">The local model could not be loaded. Check the file or try a smaller model.</string>
+    <string name="ai_translate_error_out_of_memory">Not enough memory to run the local model. Close other apps or use a smaller model.</string>
+    <string name="ai_translate_error_context_overflow">This subtitle batch is too long for the model context. Raise the context size or try again.</string>
+    <string name="ai_translate_error_device_unsupported">On-device translation is not supported on this device (Android 15+ and a supported CPU are required).</string>
+    <string name="ai_translate_error_inference_failed">On-device translation failed. Tap to retry.</string>
     <string name="ai_translate_error_unknown">Translation failed. Tap to retry.</string>
 
     <string name="ai_translate_settings_title">AI subtitle translation</string>
@@ -38,6 +46,8 @@
     <string name="ai_translate_provider_local">Local model</string>
     <string name="ai_translate_provider_deepseek_hint">Cloud API · needs a DeepSeek API key</string>
     <string name="ai_translate_provider_local_hint">Ollama / LM Studio · OpenAI-compatible endpoint</string>
+    <string name="ai_translate_provider_ondevice">On-device GGUF</string>
+    <string name="ai_translate_provider_ondevice_hint">llama.cpp · fully offline · import your own GGUF model</string>
     <string name="ai_translate_api_key">DeepSeek API key</string>
     <string name="ai_translate_api_key_hint">sk-…</string>
     <string name="ai_translate_model">Model</string>
@@ -47,6 +57,20 @@
     <string name="ai_translate_local_model">Local model name</string>
     <string name="ai_translate_local_api_key">Local API key (optional)</string>
     <string name="ai_translate_local_note">Works with Ollama, LM Studio and llama.cpp OpenAI-compatible servers. Plain HTTP is accepted only for localhost, the emulator host and private network addresses. Example: http://127.0.0.1:11434/v1</string>
+    <string name="ai_translate_ondevice_model_label">Model file (GGUF)</string>
+    <string name="ai_translate_ondevice_model_none">No model imported yet</string>
+    <string name="ai_translate_ondevice_import">Import GGUF model…</string>
+    <string name="ai_translate_ondevice_delete">Delete</string>
+    <string name="ai_translate_ondevice_importing">Importing model… %1$s</string>
+    <string name="ai_translate_ondevice_import_failed">Model import failed: %1$s</string>
+    <string name="ai_translate_ondevice_imported">Model imported: %1$s</string>
+    <string name="ai_translate_ondevice_imported_hint">Tap Save settings to apply the new model.</string>
+    <string name="ai_translate_ondevice_deleted">Imported model deleted</string>
+    <string name="ai_translate_ondevice_delete_title">Delete imported model?</string>
+    <string name="ai_translate_ondevice_delete_message">%1$s will be removed from app storage. The original file you picked is not affected.</string>
+    <string name="ai_translate_ondevice_context_size">Context size (tokens)</string>
+    <string name="ai_translate_ondevice_threads">Inference threads</string>
+    <string name="ai_translate_ondevice_note">Runs a user-imported GGUF model on this device with llama.cpp. Nothing is uploaded and no local server is needed. Recommended: instruction-tuned models (Qwen2.5, SmolLM2, Gemma) in Q4_K_M, 0.5B–2B parameters.</string>
     <string name="ai_translate_section_display">Playback &amp; display</string>
     <string name="ai_translate_enable">Enable AI subtitle translation</string>
     <string name="ai_translate_enable_summary">The AI chip in the player toggles translation at any time.</string>
@@ -61,5 +85,5 @@
     <string name="ai_translate_testing">Testing the translation service…</string>
     <string name="ai_translate_test_success">Connection works: “%1$s”</string>
     <string name="ai_translate_settings_saved">Settings saved. Pick a subtitle track in the player and tap AI.</string>
-    <string name="ai_translate_footer">Only subtitle text is sent to the selected translation service. Video and audio never leave your device.</string>
+    <string name="ai_translate_footer">Only subtitle text is used for translation. Video and audio never leave your device; On-device GGUF sends nothing off the device.</string>
 </resources>

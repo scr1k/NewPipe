@@ -4,7 +4,6 @@ import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Environment;
 
 import androidx.annotation.NonNull;
@@ -103,18 +102,8 @@ public final class NewPipeSettings {
     }
 
     public static boolean useStorageAccessFramework(final Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return true;
-        } else if (DeviceUtils.isFireTv()) {
-            // There's a FireOS bug which prevents SAF open/close dialogs from being confirmed with
-            // a remote (see #6455).
-            return false;
-        }
-
-        final String key = context.getString(R.string.storage_use_saf);
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-
-        return prefs.getBoolean(key, true);
+        // Android 10+ only allows SAF for downloads; the legacy direct-storage paths are gone.
+        return true;
     }
 
     private static boolean showSearchSuggestions(final Context context,

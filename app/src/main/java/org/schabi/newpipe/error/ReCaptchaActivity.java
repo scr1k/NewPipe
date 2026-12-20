@@ -13,6 +13,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -25,6 +26,7 @@ import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.databinding.ActivityRecaptchaBinding;
 import org.schabi.newpipe.extractor.utils.Utils;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.ThemeHelper;
 
 /*
@@ -70,10 +72,19 @@ public class ReCaptchaActivity extends AppCompatActivity {
     protected void onCreate(final Bundle savedInstanceState) {
         ThemeHelper.setTheme(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
 
         recaptchaBinding = ActivityRecaptchaBinding.inflate(getLayoutInflater());
         setContentView(recaptchaBinding.getRoot());
+        EdgeToEdgeUtils.applySystemBarPadding(recaptchaBinding.getRoot());
         setSupportActionBar(recaptchaBinding.toolbar);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                saveCookiesAndFinish();
+            }
+        });
 
         final String url = sanitizeRecaptchaUrl(getIntent().getStringExtra(RECAPTCHA_URL_EXTRA));
         // set return to Cancel by default
@@ -123,12 +134,6 @@ public class ReCaptchaActivity extends AppCompatActivity {
         }
 
         return true;
-    }
-
-    @Override
-    @SuppressLint("MissingSuperCall") // saveCookiesAndFinish method handles back navigation
-    public void onBackPressed() {
-        saveCookiesAndFinish();
     }
 
     @Override

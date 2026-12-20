@@ -839,9 +839,6 @@
     <string name="export_subscriptions_summary">Exportă abonamentele într-un fișier .json</string>
     <string name="import_from_previous_export">Importați dintr-un export anterior</string>
     <string name="account_terminated_service_provides_reason">Cont închis.\n\n%1$s oferă acest motiv: %2$s</string>
-    <string name="api23_requirement_dialog_title">NewPipe nu va mai fi compatibil cu Android 5</string>
-    <string name="api23_requirement_dialog_blogpost">Postare blog</string>
-    <string name="api23_requirement_dialog_message">Din păcate, NewPipe depinde de câteva biblioteci care nu mai sunt compatibile cu Android 5.0 și 5.1. Prin urmare, următoarea versiune a NewPipe va funcționa doar pe dispozitive cu Android 6 sau o versiune ulterioară. Aflați mai multe în articolul de pe blog.</string>
     <string name="channel_tab_podcasts">Podcasturi</string>
     <string name="channel_tab_courses">Cursuri</string>
     <string name="kao_dialog_warning">Google a început să aplice o nouă cerință de verificare a dezvoltatorilor Android, care îngreunează instalarea aplicației NewPipe în Brazilia, Indonezia, Singapore și Thailanda, urmând ca această măsură să fie extinsă la nivel global în 2027.\n\nDacă cerințele nu vor fi modificate, instalarea aplicației NewPipe pe dispozitivele Android certificate ar putea deveni mai dificilă sau chiar imposibilă în viitorul apropiat.</string>

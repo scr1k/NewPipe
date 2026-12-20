@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
-    <org.schabi.newpipe.views.LiquidGlassBackdropView
+    <org.schabi.newpipe.glass.GlassBackdropView
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
@@ -176,7 +176,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
 
                     <RadioButton
                         android:id="@+id/providerDeepSeek"
@@ -190,8 +190,16 @@
                         style="@style/GlassRadio"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/ai_translate_provider_local" />
+
+                    <RadioButton
+                        android:id="@+id/providerOnDevice"
+                        style="@style/GlassRadio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/ai_translate_provider_ondevice" />
                 </RadioGroup>
 
                 <org.schabi.newpipe.views.NewPipeTextView
@@ -321,6 +329,99 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="@string/ai_translate_local_note" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/onDeviceFields"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassFieldLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/ai_translate_ondevice_model_label" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/onDeviceModelSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_glass_input"
+                        android:ellipsize="middle"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="12dp"
+                        android:text="@string/ai_translate_ondevice_model_none"
+                        android:textColor="@color/glass_text_primary"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/importModelButton"
+                            style="@style/GlassSecondaryButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/ai_translate_ondevice_import" />
+
+                        <Button
+                            android:id="@+id/deleteModelButton"
+                            style="@style/GlassSecondaryButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:text="@string/ai_translate_ondevice_delete" />
+                    </LinearLayout>
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassFieldLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/ai_translate_ondevice_context_size" />
+
+                    <EditText
+                        android:id="@+id/onDeviceContextSize"
+                        style="@style/GlassInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:inputType="number"
+                        android:maxLength="5" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassFieldLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/ai_translate_ondevice_threads" />
+
+                    <EditText
+                        android:id="@+id/onDeviceThreads"
+                        style="@style/GlassInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:inputType="number"
+                        android:maxLength="2" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassHelper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/ai_translate_ondevice_note" />
                 </LinearLayout>
             </LinearLayout>
 

@@ -57,3 +57,15 @@
 
 # See https://github.com/TeamNewPipe/NewPipe/issues/13508
 -keep class org.ocpsoft.prettytime.i18n.Resources* { *; }
+
+## On-device llama.cpp bridge: JNI exports use the Java_... symbol names, so R8 must not
+## rename or remove the bridge class and its native methods.
+-keep class org.schabi.newpipe.subtitle.ondevice.LlamaBridge { *; }
+-keep class org.schabi.newpipe.subtitle.ondevice.LlamaNativeException { *; }
+
+## AGSL drawables and the backdrop view are instantiated by name from XML resources.
+-keep class org.schabi.newpipe.glass.GlassSurfaceDrawable { *; }
+-keep class org.schabi.newpipe.glass.GlassWindowBackgroundDrawable { *; }
+-keep class org.schabi.newpipe.glass.GlassBackdropView {
+    <init>(android.content.Context, android.util.AttributeSet);
+}

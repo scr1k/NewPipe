@@ -3,7 +3,6 @@ package org.schabi.newpipe.local.subscription.workers
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.net.Uri
-import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -84,7 +83,7 @@ class SubscriptionExportWorker(
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                 .setContentTitle(title)
                 .build()
-        val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
+        val serviceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         return ForegroundInfo(NOTIFICATION_ID, notification, serviceType)
     }
 

@@ -10,6 +10,9 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.exoplayer2.text.Cue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +23,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.PlayerBinding
+import org.schabi.newpipe.subtitle.ondevice.OnDeviceRuntime
 
 /**
  * Owns all AI subtitle translation behaviour for one [PlayerBinding].
@@ -33,7 +37,7 @@ class SubtitleTranslationOverlay(
     private val context: Context,
     private val binding: PlayerBinding
 ) {
-    private val appContext = context.applicationContext
+    private val appContext = context.applicationContext.also { OnDeviceRuntime.initialize(it) }
     private val mainHandler = Handler(Looper.getMainLooper())
     private val preferences = appContext.getSharedPreferences(
         SubtitleTranslationPreferences.PREFS_NAME,
@@ -56,8 +60,36 @@ class SubtitleTranslationOverlay(
 
     init {
         setupViews()
+        applyCaptionInsets()
         preferences.registerOnSharedPreferenceChangeListener(preferenceListener)
         refreshButton()
+    }
+
+    /**
+     * The player controls are padded by the system bars (edge-to-edge), which moves the bottom
+     * control bar up by the navigation-bar inset. Keep the AI caption card above it by adding the
+     * same inset to its existing bottom margin; in fullscreen the inset is 0.
+     */
+    private fun applyCaptionInsets() {
+        val container = binding.aiCaptionContainer
+        val params = container.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val baseBottomMargin = params.bottomMargin
+        ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout()
+            )
+            val layoutParams = view.layoutParams as? ViewGroup.MarginLayoutParams
+            if (layoutParams != null) {
+                val target = baseBottomMargin + bars.bottom
+                if (layoutParams.bottomMargin != target) {
+                    layoutParams.bottomMargin = target
+                    view.layoutParams = layoutParams
+                }
+            }
+            insets
+        }
+        ViewCompat.requestApplyInsets(container)
     }
 
     /**
@@ -175,6 +207,7 @@ class SubtitleTranslationOverlay(
         binding.subtitleView.setCues(emptyList())
         binding.subtitleView.visibility = View.VISIBLE
         binding.aiCaptionContainer.visibility = View.VISIBLE
+        ViewCompat.requestApplyInsets(binding.aiCaptionContainer)
         binding.aiCaptionOriginal.text = originalText
         binding.aiCaptionOriginal.visibility = View.VISIBLE
         binding.aiCaptionTranslation.text = ""

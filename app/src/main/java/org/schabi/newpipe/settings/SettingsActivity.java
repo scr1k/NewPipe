@@ -9,6 +9,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,6 +37,7 @@ import org.schabi.newpipe.settings.preferencesearch.PreferenceSearchResultHighli
 import org.schabi.newpipe.settings.preferencesearch.PreferenceSearchResultListener;
 import org.schabi.newpipe.settings.preferencesearch.PreferenceSearcher;
 import org.schabi.newpipe.util.DeviceUtils;
+import org.schabi.newpipe.util.EdgeToEdgeUtils;
 import org.schabi.newpipe.util.ReleaseVersionUtil;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.views.FocusOverlayView;
@@ -90,13 +92,19 @@ public class SettingsActivity extends AppCompatActivity implements
         setTheme(ThemeHelper.getSettingsThemeStyle(this));
 
         super.onCreate(savedInstanceBundle);
+        EdgeToEdgeUtils.enableEdgeToEdge(this);
         Bridge.restoreInstanceState(this, savedInstanceBundle);
         final boolean restored = savedInstanceBundle != null;
 
         final SettingsLayoutBinding settingsLayoutBinding =
                 SettingsLayoutBinding.inflate(getLayoutInflater());
         setContentView(settingsLayoutBinding.getRoot());
+        // Pad the root so the toolbar and the glass preferences panel stay clear of the status
+        // bar, the navigation bar, a display cutout and the soft keyboard (search field). The
+        // window background still fills the area behind the system bars.
+        EdgeToEdgeUtils.applySystemBarAndImePadding(settingsLayoutBinding.getRoot());
         initSearch(settingsLayoutBinding, restored);
+        setupOnBackPressedCallback();
 
         setSupportActionBar(settingsLayoutBinding.settingsToolbarLayout.toolbar);
 
@@ -136,13 +144,22 @@ public class SettingsActivity extends AppCompatActivity implements
         return super.onCreateOptionsMenu(menu);
     }
 
-    @Override
-    public void onBackPressed() {
-        if (isSearchActive()) {
-            setSearchActive(false);
-            return;
-        }
-        super.onBackPressed();
+    private void setupOnBackPressedCallback() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isSearchActive()) {
+                    setSearchActive(false);
+                    return;
+                }
+                // Let the default back handling pop the settings sub-screen back stack (or
+                // finish the activity). Disable this callback while delegating so it does not
+                // intercept the back press again.
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
 
     @Override

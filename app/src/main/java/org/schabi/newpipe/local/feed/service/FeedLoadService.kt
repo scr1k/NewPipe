@@ -24,7 +24,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -167,21 +166,12 @@ class FeedLoadService : Service() {
         notificationBuilder.setProgress(state.maxProgress, state.currentProgress, state.maxProgress == -1)
 
         if (state.maxProgress == -1) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) notificationBuilder.setContentInfo(null)
-            if (state.updateDescription.isNotEmpty()) notificationBuilder.setContentText(state.updateDescription)
             notificationBuilder.setContentText(state.updateDescription)
         } else {
             val progressText = state.currentProgress.toString() + "/" + state.maxProgress
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                if (state.updateDescription.isNotEmpty()) {
-                    notificationBuilder.setContentText("${state.updateDescription}  ($progressText)")
-                }
-            } else {
-                notificationBuilder.setContentInfo(progressText)
-                if (state.updateDescription.isNotEmpty()) {
-                    notificationBuilder.setContentText(state.updateDescription)
-                }
+            if (state.updateDescription.isNotEmpty()) {
+                notificationBuilder.setContentText("${state.updateDescription}  ($progressText)")
             }
         }
 

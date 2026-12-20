@@ -22,6 +22,7 @@ import java.time.format.DateTimeFormatter
 import org.schabi.newpipe.BuildConfig
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.ActivityErrorBinding
+import org.schabi.newpipe.util.EdgeToEdgeUtils
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.external_communication.ShareUtils
@@ -49,11 +50,7 @@ class ErrorActivity : AppCompatActivity() {
     private val osString: String
         get() {
             val name = System.getProperty("os.name")!!
-            val osBase = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                Build.VERSION.BASE_OS.ifEmpty { "Android" }
-            } else {
-                "Android"
-            }
+            val osBase = Build.VERSION.BASE_OS.ifEmpty { "Android" }
             return "$name $osBase ${Build.VERSION.RELEASE} - ${Build.VERSION.SDK_INT}"
         }
 
@@ -66,12 +63,14 @@ class ErrorActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        EdgeToEdgeUtils.enableEdgeToEdge(this)
 
         ThemeHelper.setDayNightMode(this)
         ThemeHelper.setTheme(this)
 
         binding = ActivityErrorBinding.inflate(layoutInflater)
         setContentView(binding.getRoot())
+        EdgeToEdgeUtils.applySystemBarPadding(binding.root)
 
         setSupportActionBar(binding.toolbarLayout.toolbar)
         supportActionBar?.apply {
@@ -116,7 +115,7 @@ class ErrorActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                onBackPressed()
+                onBackPressedDispatcher.onBackPressed()
                 true
             }
 

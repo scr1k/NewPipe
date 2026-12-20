@@ -6,15 +6,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
-import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -148,15 +145,11 @@ class NotificationHelper(val context: Context) {
          * <code>false</code> otherwise
          */
         fun areNotificationsEnabledOnDevice(context: Context): Boolean {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channelId = context.getString(R.string.streams_notification_channel_id)
-                val manager = context.getSystemService<NotificationManager>()!!
-                val enabled = manager.areNotificationsEnabled()
-                val channel = manager.getNotificationChannel(channelId)
-                enabled && channel?.importance != NotificationManager.IMPORTANCE_NONE
-            } else {
-                NotificationManagerCompat.from(context).areNotificationsEnabled()
-            }
+            val channelId = context.getString(R.string.streams_notification_channel_id)
+            val manager = context.getSystemService<NotificationManager>()!!
+            val enabled = manager.areNotificationsEnabled()
+            val channel = manager.getNotificationChannel(channelId)
+            return enabled && channel?.importance != NotificationManager.IMPORTANCE_NONE
         }
 
         /**
@@ -172,20 +165,13 @@ class NotificationHelper(val context: Context) {
         }
 
         /**
-         * Open the system's notification settings for NewPipe on Android Oreo (API 26) and later.
-         * Open the system's app settings for NewPipe on previous Android versions.
+         * Open the system's notification settings for NewPipe.
          */
         fun openNewPipeSystemNotificationSettings(context: Context) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            } else {
-                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.data = "package:${context.packageName}".toUri()
-                context.startActivity(intent)
-            }
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
         }
     }
 }

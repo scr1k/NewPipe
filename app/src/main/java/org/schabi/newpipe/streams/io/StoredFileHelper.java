@@ -4,7 +4,6 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.util.Log;
@@ -542,11 +541,7 @@ public class StoredFileHelper implements Serializable {
                 return intent; // nothing to do, no initial path provided
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                return intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialPath);
-            } else {
-                return intent; // can't set initial path on API < 26
-            }
+            return intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialPath);
 
         } else {
             if (initialPath == null && filename == null) {

@@ -822,9 +822,6 @@
     <string name="import_subscriptions_summary">Abonelikleri önceki bir dışa aktarımın .json dosyasından içe aktar</string>
     <string name="export_subscriptions_summary">Abonelikleri bir .json dosyasına dışa aktar</string>
     <string name="import_from_previous_export">Önceki dışa aktarımdan içe aktar</string>
-    <string name="api23_requirement_dialog_title">NewPipe, Android 5 desteğini bırakıyor</string>
-    <string name="api23_requirement_dialog_message">NewPipe ne yazık ki Android 5.0 ve 5.1 desteğini bırakan birkaç kitaplığa bağlı. Bu nedenle bir sonraki NewPipe sürümü yalnızca Android 6 veya üstü aygıtlarda çalışacak. Ayrıntıları blog gönderisinde okuyabilirsiniz.</string>
-    <string name="api23_requirement_dialog_blogpost">Blog gönderisi</string>
     <string name="channel_tab_podcasts">Podcastler</string>
     <string name="channel_tab_courses">Dersler</string>
     <string name="kao_dialog_warning">Google; Brezilya, Endonezya, Singapur ve Tayland\'da NewPipe\'ın kurulumunu zorlaştıran yeni Android geliştirici doğrulama koşulunu uygulamaya başladı; küresel çapta yaygınlaştırma ise 2027\'de planlanıyor.\n\nKoşullar değişmezse NewPipe\'ın sertifikalı Android aygıtlara kurulumu yakın gelecekte daha da zorlaşabilir ya da olanaksızlaşabilir.</string>

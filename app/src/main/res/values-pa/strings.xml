@@ -822,9 +822,6 @@
     <string name="import_subscriptions_summary">ਪਹਿਲਾਂ ਕੀਤੇ .json ਐਕਸਪੋਰਟ ਤੋਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਨੂੰ ਇੰਪੋਰਟ ਕਰੋ</string>
     <string name="export_subscriptions_summary">ਆਪਣੀਆਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਨੂੰ .json ਫਾਈਲ ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ</string>
     <string name="import_from_previous_export">ਪਹਿਲਾਂ ਕੀਤੇ ਐਕਸਪੋਰਟ ਤੋਂ ਇੰਪੋਰਟ ਕਰੋ</string>
-    <string name="api23_requirement_dialog_title">ਨਿਊਪਾਈਪ ਐਂਡਰਾਇਡ 5 ਲਈ ਸਮਰਥਨ ਬੰਦ ਕਰ ਰਿਹਾ ਹੈ</string>
-    <string name="api23_requirement_dialog_message">ਬਦਕਿਸਮਤੀ ਨਾਲ NewPipe ਕੁਝ ਲਾਇਬ੍ਰੇਰੀਆਂ \'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ ਜਿਨ੍ਹਾਂ ਨੇ Android 5.0 ਅਤੇ 5.1 ਲਈ ਸਮਰਥਨ ਛੱਡ ਦਿੱਤਾ ਹੈ। ਇਸ ਲਈ, ਅਗਲੀ NewPipe ਰੀਲੀਜ਼ ਸਿਰਫ਼ Android 6 ਜਾਂ ਇਸ ਤੋਂ ਉੱਚੇ ਵਰਜਨ ਵਾਲੇ ਡਿਵਾਈਸਾਂ \'ਤੇ ਕੰਮ ਕਰੇਗੀ। ਬਲੌਗਪੋਸਟ ਵਿੱਚ ਹੋਰ ਪੜ੍ਹੋ।</string>
-    <string name="api23_requirement_dialog_blogpost">ਬਲੌਗਪੋਸਟ</string>
     <string name="channel_tab_podcasts">ਪੌਡਕਾਸਟ</string>
     <string name="channel_tab_courses">ਪਾਠਕ੍ਰਮ</string>
     <string name="kao_dialog_warning">ਗੂਗਲ ਨੇ ਐਂਡਰਾਇਡ ਡਿਵੈਲਪਰਾਂ ਲਈ ਤਸਦੀਕ (verification) ਦੀ ਇੱਕ ਨਵੀਂ ਲੋੜ ਲਾਗੂ ਕਰਨੀ ਸ਼ੁਰੂ ਕਰ ਦਿੱਤੀ ਹੈ, ਜਿਸ ਕਾਰਨ ਬ੍ਰਾਜ਼ੀਲ, ਇੰਡੋਨੇਸ਼ੀਆ, ਸਿੰਗਾਪੁਰ ਅਤੇ ਥਾਈਲੈਂਡ ਵਿੱਚ \'NewPipe\' ਨੂੰ ਇੰਸਟਾਲ ਕਰਨਾ ਔਖਾ ਹੋ ਗਿਆ ਹੈ। 2027 ਤੱਕ ਇਸਨੂੰ ਵਿਸ਼ਵ ਪੱਧਰ \'ਤੇ ਲਾਗੂ ਕਰਨ ਦੀ ਯੋਜਨਾ ਹੈ।\n\nਜੇਕਰ ਇਹਨਾਂ ਲੋੜਾਂ ਵਿੱਚ ਕੋਈ ਬਦਲਾਅ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ, ਤਾਂ ਨੇੜਲੇ ਭਵਿੱਖ ਵਿੱਚ ਪ੍ਰਮਾਣਿਤ (certified) ਐਂਡਰਾਇਡ ਡਿਵਾਈਸਾਂ \'ਤੇ \'NewPipe\' ਨੂੰ ਇੰਸਟਾਲ ਕਰਨਾ ਹੋਰ ਵੀ ਮੁਸ਼ਕਲ, ਜਾਂ ਇੱਥੋਂ ਤੱਕ ਕਿ ਅਸੰਭਵ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।</string>

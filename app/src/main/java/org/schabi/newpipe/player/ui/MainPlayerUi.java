@@ -21,7 +21,6 @@ import android.content.Intent;
 import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -38,8 +37,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
@@ -187,22 +189,22 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         binding.getRoot().addOnLayoutChangeListener(this);
 
-        // fitsSystemWindows only pads the controls by the system bars, but with gesture navigation
-        // the system reserves a taller area at the bottom for its gestures. In fullscreen, keep
+        // Pad the controls explicitly by the system bars and the display cutout (also needed with
+        // a landscape cutout), and in fullscreen also by the mandatory gesture area: with gesture
+        // navigation the system reserves a taller area at the bottom for its gestures, so keep
         // the controls out of that area, otherwise dragging the seekbar triggers system gestures.
         ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot,
                 (view, windowInsets) -> {
-                    final WindowInsetsCompat result =
-                            ViewCompat.onApplyWindowInsets(view, windowInsets);
+                    final Insets bars = windowInsets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                                    | WindowInsetsCompat.Type.displayCutout());
+                    int bottom = bars.bottom;
                     if (isFullscreen) {
-                        final int gestureBottom = windowInsets.getInsets(
-                                WindowInsetsCompat.Type.mandatorySystemGestures()).bottom;
-                        if (gestureBottom > view.getPaddingBottom()) {
-                            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
-                                    view.getPaddingRight(), gestureBottom);
-                        }
+                        bottom = Math.max(bottom, windowInsets.getInsets(
+                                WindowInsetsCompat.Type.mandatorySystemGestures()).bottom);
                     }
-                    return result;
+                    view.setPadding(bars.left, bars.top, bars.right, bottom);
+                    return WindowInsetsCompat.CONSUMED;
                 });
 
         binding.moreOptionsButton.setOnLongClickListener(v -> {
@@ -380,9 +382,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         super.onFragmentListenerSet();
         fragmentIsVisible = true;
         // Apply window insets because Android will not do it when orientation changes
-        // from landscape to portrait
+        // from landscape to portrait. The controls are laid out edge-to-edge, so let the insets
+        // listeners of playbackControlRoot recompute the padding instead of clearing it.
         if (!isFullscreen) {
-            binding.playbackControlRoot.setPadding(0, 0, 0, 0);
+            ViewCompat.requestApplyInsets(binding.playbackControlRoot);
         }
         binding.itemsListPanel.setPadding(0, 0, 0, 0);
         player.getFragmentListener().ifPresent(PlayerServiceEventListener::onViewCreated);
@@ -478,12 +481,13 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public void showSystemUIPartially() {
         if (isFullscreen) {
             getParentActivity().map(Activity::getWindow).ifPresent(window -> {
-                window.setStatusBarColor(Color.TRANSPARENT);
-                window.setNavigationBarColor(Color.TRANSPARENT);
-                final int visibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-                window.getDecorView().setSystemUiVisibility(visibility);
+                // Modern replacement for the old LAYOUT_* systemUiVisibility flags and the
+                // transparent status/navigation bar colors: the window is always edge-to-edge
+                // and the bars are transparent (theme), so showing them again is enough.
+                final WindowInsetsControllerCompat controller =
+                        WindowCompat.getInsetsController(window, window.getDecorView());
+                controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+                controller.show(WindowInsetsCompat.Type.systemBars());
                 window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             });
         }
@@ -949,8 +953,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             hideControls(0, 0);
         } else {
             // Apply window insets because Android will not do it when orientation changes
-            // from landscape to portrait (open vertical video to reproduce)
-            binding.playbackControlRoot.setPadding(0, 0, 0, 0);
+            // from landscape to portrait (open vertical video to reproduce). The controls are
+            // laid out edge-to-edge, so let the insets listeners recompute the padding.
+            ViewCompat.requestApplyInsets(binding.playbackControlRoot);
         }
         fragmentListener.onFullscreenStateChanged(isFullscreen);
 

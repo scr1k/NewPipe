@@ -3,7 +3,6 @@ package org.schabi.newpipe.settings
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.SwitchPreference
@@ -113,13 +112,9 @@ class NotificationsSettingsFragment : BasePreferenceFragment(), OnSharedPreferen
     }
 
     private fun updateEnabledState(enabled: Boolean) {
-        // On Android 13 player notifications are exempt from notification settings
+        // On Android 13+ player notifications are exempt from notification settings
         // so the preferences in app should always be available.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            streamsNotificationsPreference?.isEnabled = enabled
-        } else {
-            preferenceScreen.isEnabled = enabled
-        }
+        streamsNotificationsPreference?.isEnabled = enabled
     }
 
     private fun updateSubscriptions(subscriptions: List<SubscriptionEntity>) {

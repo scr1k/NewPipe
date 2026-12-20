@@ -4,9 +4,15 @@
 
 > [!NOTE]
 > **This is the `scr1k` Liquid Glass + AI subtitles fork.** It adds a Liquid Glass visual system and
-> local/DeepSeek-powered translation of existing subtitle tracks (no speech recognition). Read the
-> feature guide, setup instructions, architecture and security notes in
-> [docs/LIQUID_GLASS_AI_SUBTITLES.md](/docs/LIQUID_GLASS_AI_SUBTITLES.md) (Chinese).
+> local/DeepSeek-powered translation of existing subtitle tracks (no speech recognition).
+> **This fork targets Android 15 (API 35) and newer only.** Release builds ship arm64-v8a native
+> inference (x86_64 is built only for the emulator/debug); the glass UI is rendered with
+> AGSL/`RuntimeShader`, `RenderNode` and `RenderEffect`.
+> Read the feature guide, setup instructions, architecture and security notes in
+> [docs/LIQUID_GLASS_AI_SUBTITLES.md](/docs/LIQUID_GLASS_AI_SUBTITLES.md) (Chinese), the Android 15
+> modernization audit in [docs/ANDROID15_MODERNIZATION_AUDIT.md](/docs/ANDROID15_MODERNIZATION_AUDIT.md),
+> the renderer design in [docs/AGSL_GLASS_ARCHITECTURE.md](/docs/AGSL_GLASS_ARCHITECTURE.md) and the
+> on-device inference notes in [docs/ONDEVICE_LLM.md](/docs/ONDEVICE_LLM.md).
 > Upstream NewPipe documentation continues below.
 
 <p align="center"><a href="https://f-droid.org/packages/org.schabi.newpipe/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" width=206/></a></p>

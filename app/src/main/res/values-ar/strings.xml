@@ -874,9 +874,6 @@
     <string name="import_subscriptions_summary">إسترد الاشتراكات من ملف .json تم تصديره مسبقاً</string>
     <string name="export_subscriptions_summary">قم بتصدير اشتراكاتك إلى ملف بصيغة .json</string>
     <string name="import_from_previous_export">الاستيراد من التصدير السابق</string>
-    <string name="api23_requirement_dialog_title">سيوقف NewPipe الدعم لنظام أندرويد 5</string>
-    <string name="api23_requirement_dialog_message">لسوء الحظ، يعتمد تطبيق NewPipe على بعض المكتبات التي توقفت عن دعم نظامي Android 5.0 و5.1. لذا، سيعمل الإصدار القادم من NewPipe فقط على الأجهزة التي تعمل بنظام Android 6 أو أحدث. اقرأ المزيد في المقالة.</string>
-    <string name="api23_requirement_dialog_blogpost">المدونة</string>
     <plurals name="load_subscriptions">
         <item quantity="zero">تحميل الاشتراكات…</item>
         <item quantity="one">تحميل اشتراك واحد…</item>
