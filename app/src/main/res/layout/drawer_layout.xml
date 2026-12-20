@@ -5,6 +5,14 @@
     android:layout_width="wrap_content"
     android:layout_height="match_parent"
     android:layout_gravity="start"
-    android:background="?android:attr/windowBackground"
+    android:background="@drawable/bg_glass_drawer"
     android:orientation="vertical"
-    app:headerLayout="@layout/drawer_header" />
+    app:headerLayout="@layout/drawer_header"
+    app:itemIconTint="@color/glass_drawer_item_tint"
+    app:itemShapeAppearanceOverlay="@style/GlassNavItemShape"
+    app:itemShapeFillColor="@color/glass_drawer_item_bg"
+    app:itemShapeInsetBottom="3dp"
+    app:itemShapeInsetEnd="10dp"
+    app:itemShapeInsetStart="10dp"
+    app:itemShapeInsetTop="3dp"
+    app:itemTextColor="@color/glass_drawer_item_tint" />

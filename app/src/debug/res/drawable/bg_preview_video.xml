@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QA-only abstract "video frame" used by SubtitleGlassPreviewActivity. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:centerColor="#3A1C71"
+                android:endColor="#D76D77"
+                android:startColor="#0F2027"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.78"
+                android:centerY="0.32"
+                android:endColor="#00FFAF7B"
+                android:gradientRadius="360dp"
+                android:startColor="#CCFFB86C"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.1"
+                android:centerY="0.62"
+                android:endColor="#0022D3EE"
+                android:gradientRadius="420dp"
+                android:startColor="#7722D3EE"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:endColor="#66000000"
+                android:startColor="#00000000"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

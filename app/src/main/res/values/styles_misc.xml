@@ -70,10 +70,10 @@
 
     <style name="ToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
         <item name="popupTheme">@style/ToolbarPopupTheme</item>
-        <item name="android:textColorPrimary">?attr/actionColor</item>
-        <item name="android:textColorSecondary">?attr/actionColor</item>
-        <item name="tint">?attr/actionColor</item>
-        <item name="iconTint">?attr/actionColor</item>
+        <item name="android:textColorPrimary">?attr/glass_toolbar_ink</item>
+        <item name="android:textColorSecondary">?attr/glass_toolbar_ink</item>
+        <item name="tint">?attr/glass_toolbar_ink</item>
+        <item name="iconTint">?attr/glass_toolbar_ink</item>
     </style>
     <style name="ToolbarPopupTheme" parent="ThemeOverlay.AppCompat.DayNight.ActionBar">
         <item name="tint">@color/contrastColor</item>

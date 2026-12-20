@@ -6,19 +6,15 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="14dp"
-        android:background="?attr/contrast_background_color">
+        android:layout_height="8dp"
+        android:background="@android:color/transparent">
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:background="?attr/toolbar_shadow" />
+            android:layout_height="1dp"
+            android:layout_gravity="bottom"
+            android:background="@color/glass_drawer_divider" />
     </FrameLayout>
-
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?attr/separator_color" />
 
     <include layout="@layout/settings_category_header_title" />
 </LinearLayout>

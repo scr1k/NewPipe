@@ -25,7 +25,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Typeface
-import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.Log
@@ -37,6 +36,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -576,7 +576,8 @@ class FeedFragment : BaseStateFragment<FeedState>() {
 
             var typeface = Typeface.DEFAULT
             var backgroundSupplier = { ctx: Context ->
-                resolveDrawable(ctx, android.R.attr.selectableItemBackground)
+                AppCompatResources.getDrawable(ctx, R.drawable.bg_glass_list_item)
+                    ?: resolveDrawable(ctx, android.R.attr.selectableItemBackground)
             }
             if (doCheck) {
                 // If the uploadDate is null or true we should highlight the item
@@ -585,13 +586,9 @@ class FeedFragment : BaseStateFragment<FeedState>() {
 
                     typeface = Typeface.DEFAULT_BOLD
                     backgroundSupplier = { ctx: Context ->
-                        // Merge the drawables together. Otherwise we would lose the "select" effect
-                        LayerDrawable(
-                            arrayOf(
-                                resolveDrawable(ctx, R.attr.dashed_border),
-                                resolveDrawable(ctx, android.R.attr.selectableItemBackground)
-                            )
-                        )
+                        // The highlighted drawable combines the glass ripple with a dashed border.
+                        AppCompatResources.getDrawable(ctx, R.drawable.bg_glass_list_item_new)
+                            ?: resolveDrawable(ctx, android.R.attr.selectableItemBackground)
                     }
                 } else {
                     // Decreases execution time due to the order of the items (newest always on top)

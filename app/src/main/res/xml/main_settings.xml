@@ -22,6 +22,13 @@
         android:title="@string/settings_category_appearance_title"
         app:iconSpaceReserved="false" />
 
+    <Preference
+        android:icon="@drawable/ic_ai_sparkle"
+        android:key="@string/ai_translate_settings_key"
+        android:summary="@string/ai_translate_settings_summary"
+        android:title="@string/ai_translate_settings_title"
+        app:iconSpaceReserved="false" />
+
     <PreferenceScreen
         android:fragment="org.schabi.newpipe.settings.HistorySettingsFragment"
         android:icon="@drawable/ic_history"

@@ -81,6 +81,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.seekbarpreview.SeekbarPreviewThumbnailHelper;
 import org.schabi.newpipe.player.seekbarpreview.SeekbarPreviewThumbnailHolder;
+import org.schabi.newpipe.subtitle.SubtitleTranslationOverlay;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -116,6 +117,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     //////////////////////////////////////////////////////////////////////////*/
 
     protected PlayerBinding binding;
+    @Nullable
+    private SubtitleTranslationOverlay translationOverlay;
     private final Handler controlsVisibilityHandler = new Handler(Looper.getMainLooper());
     @Nullable
     private SurfaceHolderCallback surfaceHolderCallback;
@@ -202,6 +205,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         // Prevent hiding of bottom sheet via swipe inside queue
         binding.itemsList.setNestedScrollingEnabled(false);
+
+        translationOverlay = new SubtitleTranslationOverlay(context, binding);
     }
 
     abstract BasePlayerGestureListener buildGestureListener();
@@ -425,6 +430,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void destroy() {
         super.destroy();
+        if (translationOverlay != null) {
+            translationOverlay.destroy();
+            translationOverlay = null;
+        }
         binding.endScreen.setImageDrawable(null);
         deinitPlayerSeekOverlay();
         deinitListeners();
@@ -1435,6 +1444,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         if (getPlayer().getTrackSelector().getCurrentMappedTrackInfo() == null
                 || !trackTypeTextSupported) {
             binding.captionTextView.setVisibility(View.GONE);
+            if (translationOverlay != null) {
+                translationOverlay.onTextTracksChanged(false);
+            }
             return;
         }
 
@@ -1467,12 +1479,19 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
         binding.captionTextView.setVisibility(
                 availableLanguages.isEmpty() ? View.GONE : View.VISIBLE);
+        if (translationOverlay != null) {
+            translationOverlay.onTextTracksChanged(!availableLanguages.isEmpty());
+        }
     }
 
     @Override
     public void onCues(@NonNull final List<Cue> cues) {
         super.onCues(cues);
-        binding.subtitleView.setCues(cues);
+        if (translationOverlay != null) {
+            translationOverlay.onCues(cues);
+        } else {
+            binding.subtitleView.setCues(cues);
+        }
     }
 
     private void setupSubtitleView() {

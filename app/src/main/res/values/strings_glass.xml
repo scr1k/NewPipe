@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Liquid Glass + AI subtitle translation -->
+    <string name="ai_translate_short">AI</string>
+    <string name="ai_translate_on_description">AI subtitle translation is on. Long-press for settings.</string>
+    <string name="ai_translate_off_description">AI subtitle translation is off. Long-press for settings.</string>
+    <string name="ai_translate_status_loading">✦ %1$s · Translating…</string>
+    <string name="ai_translate_status_done">✦ %1$s · AI translation</string>
+    <string name="ai_translate_provider_local_short">Local model</string>
+
+    <string name="ai_translate_error_not_configured">AI subtitle translation is not configured. Open settings to set it up.</string>
+    <string name="ai_translate_error_invalid_url">The service address is invalid. Check AI subtitle translation settings.</string>
+    <string name="ai_translate_error_invalid_api_key">Enter a DeepSeek API key.</string>
+    <string name="ai_translate_error_invalid_model">Enter a model name.</string>
+    <string name="ai_translate_error_authentication">The API key is invalid or unauthorized. Check your settings.</string>
+    <string name="ai_translate_error_quota">The translation service has insufficient balance. Check your DeepSeek account.</string>
+    <string name="ai_translate_error_rate_limit">Too many requests. Tap to retry in a moment.</string>
+    <string name="ai_translate_error_timeout">The translation request timed out. Tap to retry.</string>
+    <string name="ai_translate_error_network">Cannot reach the translation service. Check your network and tap to retry.</string>
+    <string name="ai_translate_error_server">The translation service is temporarily unavailable. Tap to retry.</string>
+    <string name="ai_translate_error_request_rejected">The request was rejected. Check the model name and endpoint.</string>
+    <string name="ai_translate_error_invalid_response">The translation response was malformed. Tap to retry.</string>
+    <string name="ai_translate_error_unknown">Translation failed. Tap to retry.</string>
+
+    <string name="ai_translate_settings_title">AI subtitle translation</string>
+    <string name="ai_translate_settings_key">subtitle_translation_settings_key</string>
+    <string name="ai_translate_settings_subtitle">Liquid Glass · subtitles only</string>
+    <string name="ai_translate_settings_summary">DeepSeek or local models · original + translated captions</string>
+    <string name="ai_translate_back">Back</string>
+    <string name="ai_translate_open_settings">Open AI subtitle translation settings</string>
+    <string name="ai_translate_badge">AI SUBTITLES</string>
+    <string name="ai_translate_hero_title">Translate what you watch</string>
+    <string name="ai_translate_hero_summary">Subtitles are translated as they appear. No speech recognition, no audio upload — just captions, crystal clear.</string>
+    <string name="ai_translate_hero_chip_subtitles">Subtitles only</string>
+    <string name="ai_translate_hero_chip_auto">Auto source language</string>
+    <string name="ai_translate_section_engine">Translation engine</string>
+    <string name="ai_translate_provider_deepseek">DeepSeek API</string>
+    <string name="ai_translate_provider_local">Local model</string>
+    <string name="ai_translate_provider_deepseek_hint">Cloud API · needs a DeepSeek API key</string>
+    <string name="ai_translate_provider_local_hint">Ollama / LM Studio · OpenAI-compatible endpoint</string>
+    <string name="ai_translate_api_key">DeepSeek API key</string>
+    <string name="ai_translate_api_key_hint">sk-…</string>
+    <string name="ai_translate_model">Model</string>
+    <string name="ai_translate_base_url">Endpoint base URL</string>
+    <string name="ai_translate_secret_note">Your API key is encrypted with Android Keystore on this device. It is never written to logs or the repository.</string>
+    <string name="ai_translate_local_base_url">Local endpoint</string>
+    <string name="ai_translate_local_model">Local model name</string>
+    <string name="ai_translate_local_api_key">Local API key (optional)</string>
+    <string name="ai_translate_local_note">Works with Ollama, LM Studio and llama.cpp OpenAI-compatible servers. Plain HTTP is accepted only for localhost, the emulator host and private network addresses. Example: http://127.0.0.1:11434/v1</string>
+    <string name="ai_translate_section_display">Playback &amp; display</string>
+    <string name="ai_translate_enable">Enable AI subtitle translation</string>
+    <string name="ai_translate_enable_summary">The AI chip in the player toggles translation at any time.</string>
+    <string name="ai_translate_target_language">Target language</string>
+    <string name="ai_translate_show_original">Keep the original subtitle</string>
+    <string name="ai_translate_show_original_summary">Show the original line above the translation. When off, only the translation is shown.</string>
+    <string name="ai_translate_choose_language">Choose target language</string>
+    <string name="ai_translate_clear_cache">Clear translation cache</string>
+    <string name="ai_translate_cache_cleared">Translation cache cleared</string>
+    <string name="ai_translate_save">Save settings</string>
+    <string name="ai_translate_test">Test connection</string>
+    <string name="ai_translate_testing">Testing the translation service…</string>
+    <string name="ai_translate_test_success">Connection works: “%1$s”</string>
+    <string name="ai_translate_settings_saved">Settings saved. Pick a subtitle track in the player and tap AI.</string>
+    <string name="ai_translate_footer">Only subtitle text is sent to the selected translation service. Video and audio never leave your device.</string>
+</resources>

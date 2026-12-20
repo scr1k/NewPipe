@@ -2,4 +2,28 @@
 <resources>
     <color name="contrastColor">@color/white</color>
     <color name="defaultIconTint">@color/white</color>
+
+    <!-- Liquid Glass (dark / black resources) -->
+    <color name="glass_accent">#67E8F9</color>
+    <color name="glass_accent_soft">#3367E8F9</color>
+    <color name="glass_tab_text">#EAF4FF</color>
+    <color name="glass_toolbar_ink">#F8FBFF</color>
+    <color name="glass_ripple">#66A5F3FC</color>
+    <color name="glass_text_primary">#F7FAFF</color>
+    <color name="glass_text_secondary">#B8C4DA</color>
+    <color name="glass_surface_start">#33FFFFFF</color>
+    <color name="glass_surface_end">#14FFFFFF</color>
+    <color name="glass_surface_border">#40FFFFFF</color>
+    <color name="glass_surface_strong">#E61A2238</color>
+    <color name="glass_new_border">#B367E8F9</color>
+    <color name="glass_nav_selected">#3367E8F9</color>
+    <color name="glass_caption_accent">#A5F3FC</color>
+    <color name="glass_caption_original">#F2FFFFFF</color>
+    <color name="glass_caption_translation">#E0F7FF</color>
+    <color name="glass_deep_ink">#070B18</color>
+    <color name="glass_status_bar">#0A0F1F</color>
+    <color name="glass_drawer_divider">#24FFFFFF</color>
+    <color name="glass_button_text">#FFFFFF</color>
+    <color name="glass_success">#5EEAD4</color>
+    <color name="glass_error">#FF9E9E</color>
 </resources>

@@ -146,12 +146,19 @@
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_glass_pill"
+            android:elevation="4dp"
             app:tabGravity="fill"
-            app:tabIndicatorColor="@color/white"
+            app:tabIndicatorColor="@color/glass_accent"
+            app:tabIndicatorFullWidth="false"
             app:tabMode="scrollable"
-            app:tabRippleColor="@color/white"
-            app:tabTextColor="@color/white" />
+            app:tabRippleColor="@color/glass_ripple"
+            app:tabSelectedTextColor="@color/glass_accent"
+            app:tabTextColor="@color/glass_tab_text" />
 
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/view_pager"

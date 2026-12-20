@@ -6,9 +6,11 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
+import androidx.preference.Preference;
 
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.subtitle.SubtitleTranslationPreferences;
 import org.schabi.newpipe.util.ReleaseVersionUtil;
 
 public class MainSettingsFragment extends BasePreferenceFragment {
@@ -19,6 +21,15 @@ public class MainSettingsFragment extends BasePreferenceFragment {
     @Override
     public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
         addPreferencesFromResourceRegistry();
+
+        final Preference translationPreference =
+                findPreference(getString(R.string.ai_translate_settings_key));
+        if (translationPreference != null) {
+            translationPreference.setOnPreferenceClickListener(preference -> {
+                SubtitleTranslationPreferences.openSettings(requireContext());
+                return true;
+            });
+        }
 
         setHasOptionsMenu(true); // Otherwise onCreateOptionsMenu is not called
 

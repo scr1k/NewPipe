@@ -37,6 +37,7 @@ import org.schabi.newpipe.util.BridgeStateSaverInitializer
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.ServiceHelper
 import org.schabi.newpipe.util.StateSaver
+import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.image.ImageStrategy
 import org.schabi.newpipe.util.image.PreferredImageQuality
 import org.schabi.newpipe.util.potoken.PoTokenProviderImpl
@@ -79,6 +80,9 @@ open class App :
         super.onCreate()
 
         instance = this
+        // Apply the selected NewPipe theme before any Activity is created so that
+        // night-qualified Liquid Glass resources are selected on cold start.
+        ThemeHelper.setDayNightMode(this)
 
         if (ProcessPhoenix.isPhoenixProcess(this)) {
             Log.i(TAG, "This is a phoenix process! Aborting initialization of App[onCreate]")

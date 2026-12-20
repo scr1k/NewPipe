@@ -2,6 +2,13 @@
 <h2 align="center"><b>NewPipe</b></h2>
 <h4 align="center">A libre lightweight streaming front-end for Android.</h4>
 
+> [!NOTE]
+> **This is the `scr1k` Liquid Glass + AI subtitles fork.** It adds a Liquid Glass visual system and
+> local/DeepSeek-powered translation of existing subtitle tracks (no speech recognition). Read the
+> feature guide, setup instructions, architecture and security notes in
+> [docs/LIQUID_GLASS_AI_SUBTITLES.md](/docs/LIQUID_GLASS_AI_SUBTITLES.md) (Chinese).
+> Upstream NewPipe documentation continues below.
+
 <p align="center"><a href="https://f-droid.org/packages/org.schabi.newpipe/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" width=206/></a></p>
 
 <p align="center">

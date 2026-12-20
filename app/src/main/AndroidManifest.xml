@@ -37,6 +37,7 @@
         android:logo="@mipmap/ic_launcher"
         android:resizeableActivity="true"
         android:theme="@style/OpeningTheme"
+        android:usesCleartextTraffic="true"
         android:memtagMode="async"
         tools:ignore="AllowBackup">
         <activity
@@ -91,6 +92,12 @@
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />
+
+        <activity
+            android:name=".settings.SubtitleTranslationSettingsActivity"
+            android:exported="false"
+            android:label="@string/ai_translate_settings_title"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".about.AboutActivity"

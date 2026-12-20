@@ -4,5 +4,9 @@
 
     <application
         android:name=".DebugApp"
-        tools:replace="android:name" />
+        tools:replace="android:name">
+        <activity
+            android:name=".debug.SubtitleGlassPreviewActivity"
+            android:exported="true" />
+    </application>
 </manifest>

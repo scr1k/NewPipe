@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 液态玻璃 + AI 字幕翻译 -->
+    <string name="ai_translate_short">AI 译</string>
+    <string name="ai_translate_on_description">AI 字幕翻译已开启，长按可打开设置</string>
+    <string name="ai_translate_off_description">AI 字幕翻译已关闭，长按可打开设置</string>
+    <string name="ai_translate_status_loading">✦ %1$s · 翻译中…</string>
+    <string name="ai_translate_status_done">✦ %1$s · AI 译文</string>
+    <string name="ai_translate_provider_local_short">本地模型</string>
+
+    <string name="ai_translate_error_not_configured">AI 字幕翻译尚未配置，请前往设置</string>
+    <string name="ai_translate_error_invalid_url">服务地址无效，请检查 AI 字幕翻译设置</string>
+    <string name="ai_translate_error_invalid_api_key">请填写 DeepSeek API Key</string>
+    <string name="ai_translate_error_invalid_model">请填写模型名称</string>
+    <string name="ai_translate_error_authentication">API Key 无效或无权限，请检查设置</string>
+    <string name="ai_translate_error_quota">翻译服务余额不足，请检查 DeepSeek 账户</string>
+    <string name="ai_translate_error_rate_limit">请求过于频繁，请稍等后点按重试</string>
+    <string name="ai_translate_error_timeout">翻译请求超时，点按重试</string>
+    <string name="ai_translate_error_network">无法连接翻译服务，请检查网络后点按重试</string>
+    <string name="ai_translate_error_server">翻译服务暂时不可用，点按重试</string>
+    <string name="ai_translate_error_request_rejected">翻译请求被拒绝，请检查模型名称与接口地址</string>
+    <string name="ai_translate_error_invalid_response">翻译结果格式异常，点按重试</string>
+    <string name="ai_translate_error_unknown">翻译失败，点按重试</string>
+
+    <string name="ai_translate_settings_title">AI 字幕翻译</string>
+    <string name="ai_translate_settings_key">subtitle_translation_settings_key</string>
+    <string name="ai_translate_settings_subtitle">液态玻璃 · 仅翻译字幕</string>
+    <string name="ai_translate_settings_summary">DeepSeek 或本地模型 · 原文 + 译文双语字幕</string>
+    <string name="ai_translate_back">返回</string>
+    <string name="ai_translate_open_settings">打开 AI 字幕翻译设置</string>
+    <string name="ai_translate_badge">AI SUBTITLES</string>
+    <string name="ai_translate_hero_title">看你所看，译你所想</string>
+    <string name="ai_translate_hero_summary">字幕出现时即时翻译。不识别语音，不上传音频——只翻译字幕，清晰如琉璃。</string>
+    <string name="ai_translate_hero_chip_subtitles">仅字幕</string>
+    <string name="ai_translate_hero_chip_auto">自动识别源语言</string>
+    <string name="ai_translate_section_engine">翻译引擎</string>
+    <string name="ai_translate_provider_deepseek">DeepSeek API</string>
+    <string name="ai_translate_provider_local">本地模型</string>
+    <string name="ai_translate_provider_deepseek_hint">云端 API · 需要 DeepSeek API Key</string>
+    <string name="ai_translate_provider_local_hint">Ollama / LM Studio · OpenAI 兼容接口</string>
+    <string name="ai_translate_api_key">DeepSeek API Key</string>
+    <string name="ai_translate_api_key_hint">sk-…</string>
+    <string name="ai_translate_model">模型</string>
+    <string name="ai_translate_base_url">接口地址</string>
+    <string name="ai_translate_secret_note">API Key 使用 Android Keystore 加密保存在本机，不会写入日志或代码仓库。</string>
+    <string name="ai_translate_local_base_url">本地接口地址</string>
+    <string name="ai_translate_local_model">本地模型名称</string>
+    <string name="ai_translate_local_api_key">本地 API Key（可选）</string>
+    <string name="ai_translate_local_note">兼容 Ollama、LM Studio 与 llama.cpp 的 OpenAI 接口。仅 localhost、模拟器宿主与私网地址允许明文 HTTP。示例：http://127.0.0.1:11434/v1</string>
+    <string name="ai_translate_section_display">播放与显示</string>
+    <string name="ai_translate_enable">启用 AI 字幕翻译</string>
+    <string name="ai_translate_enable_summary">播放器中的“AI 译”胶囊可随时开关翻译。</string>
+    <string name="ai_translate_target_language">目标语言</string>
+    <string name="ai_translate_show_original">保留原文字幕</string>
+    <string name="ai_translate_show_original_summary">在译文上方显示原文；关闭后仅显示译文。</string>
+    <string name="ai_translate_choose_language">选择目标语言</string>
+    <string name="ai_translate_clear_cache">清除翻译缓存</string>
+    <string name="ai_translate_cache_cleared">翻译缓存已清除</string>
+    <string name="ai_translate_save">保存设置</string>
+    <string name="ai_translate_test">测试连接</string>
+    <string name="ai_translate_testing">正在测试翻译服务…</string>
+    <string name="ai_translate_test_success">连接成功：“%1$s”</string>
+    <string name="ai_translate_settings_saved">设置已保存。在播放器中选择字幕后点按 AI 译。</string>
+    <string name="ai_translate_footer">只有字幕文本会发送到所选翻译服务，视频和音频不会离开你的设备。</string>
+</resources>

@@ -84,4 +84,28 @@
 
     <color name="black">#000</color>
 
+    <!-- Liquid Glass (light / day resources; dark overrides live in values-night/colors.xml) -->
+    <color name="glass_accent">#0B63F6</color>
+    <color name="glass_accent_soft">#1F0B63F6</color>
+    <color name="glass_tab_text">#263A5C</color>
+    <color name="glass_toolbar_ink">#0B1B34</color>
+    <color name="glass_ripple">#330B63F6</color>
+    <color name="glass_text_primary">#0F172A</color>
+    <color name="glass_text_secondary">#526078</color>
+    <color name="glass_surface_start">#E6FFFFFF</color>
+    <color name="glass_surface_end">#B8FFFFFF</color>
+    <color name="glass_surface_border">#CCFFFFFF</color>
+    <color name="glass_surface_strong">#F2FFFFFF</color>
+    <color name="glass_new_border">#990B63F6</color>
+    <color name="glass_nav_selected">#260B63F6</color>
+    <color name="glass_caption_accent">#A5F3FC</color>
+    <color name="glass_caption_original">#F2FFFFFF</color>
+    <color name="glass_caption_translation">#E0F7FF</color>
+    <color name="glass_deep_ink">#0B1224</color>
+    <color name="glass_status_bar">#EDF3FF</color>
+    <color name="glass_drawer_divider">#1F0F172A</color>
+    <color name="glass_button_text">#FFFFFF</color>
+    <color name="glass_success">#0F9D74</color>
+    <color name="glass_error">#D14343</color>
+
 </resources>

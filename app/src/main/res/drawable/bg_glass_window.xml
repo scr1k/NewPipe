@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid Glass aurora: bright pastel version for the light theme. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:centerColor="#E3ECFF"
+                android:endColor="#F3E9FF"
+                android:startColor="#F0F5FF"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.08"
+                android:centerY="0.02"
+                android:endColor="#008FD3FF"
+                android:gradientRadius="500dp"
+                android:startColor="#B38FD3FF"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.95"
+                android:centerY="0.12"
+                android:endColor="#00FFC6E5"
+                android:gradientRadius="460dp"
+                android:startColor="#99FFC6E5"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.90"
+                android:centerY="0.72"
+                android:endColor="#0080F2DD"
+                android:gradientRadius="520dp"
+                android:startColor="#9980F2DD"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.05"
+                android:centerY="0.94"
+                android:endColor="#00B9B5FF"
+                android:gradientRadius="500dp"
+                android:startColor="#99B9B5FF"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

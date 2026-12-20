@@ -123,7 +123,7 @@
                             android:layout_marginRight="12dp"
                             android:layout_marginBottom="8dp"
                             android:alpha=".6"
-                            android:background="?colorPrimary"
+                        android:background="@color/glass_accent"
                             android:gravity="center"
                             android:paddingLeft="6dp"
                             android:paddingTop="2dp"
@@ -166,6 +166,10 @@
                     android:id="@+id/detail_content_root_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_glass_panel"
                     app:layout_scrollFlags="scroll">
 
                     <!-- TITLE -->
@@ -602,16 +606,23 @@
                 android:paddingBottom="48dp"
                 app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/tab_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center"
-                app:elevation="16dp"
-                app:tabBackground="?attr/windowBackground"
-                app:tabGravity="fill"
-                app:tabIconTint="?attr/colorAccent"
-                app:tabIndicatorGravity="top" />
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_glass_pill"
+            app:elevation="16dp"
+            app:tabBackground="@android:color/transparent"
+            app:tabGravity="fill"
+            app:tabIconTint="@color/glass_accent"
+            app:tabIndicatorColor="@color/glass_accent"
+            app:tabSelectedTextColor="@color/glass_accent"
+            app:tabTextColor="@color/glass_tab_text"
+            app:tabIndicatorGravity="top" />
 
         </org.schabi.newpipe.views.FocusAwareCoordinator>
 
