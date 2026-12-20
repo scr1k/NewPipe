@@ -60,8 +60,9 @@ Measured with NDK r30 (standalone scratch build):
 
 ## JNI contract
 
-`llama_jni.cpp` exposes exactly seven functions on
-`org.schabi.newpipe.subtitle.ondevice.LlamaBridge`:
+`llama_jni.cpp` exposes the original seven functions on
+`org.schabi.newpipe.subtitle.ondevice.LlamaBridge` (unchanged signatures) plus four stage-2
+additions:
 
 | method | purpose |
 |---|---|
@@ -72,6 +73,9 @@ Measured with NDK r30 (standalone scratch build):
 | `nativeCancel(handle, requestId)` | flips the abort flag for that request (no mutex) |
 | `nativeGenerate(handle, requestId, system, user, maxTokens, temperature, topK, topP, seed): String` | renders the model's chat template, decodes, returns raw generated text |
 | `nativeModelInfo(handle): String` | tab-separated description / params / size / train-context / name |
+| `nativeGenerateRaw(handle, requestId, prompt, maxTokens, temperature, topK, topP, seed, repeatPenalty): String` | decodes a ready-made prompt **without** applying the chat template (`add_special=false`, `parse_special=true`); `repeatPenalty > 1.0` adds a repetition penalty sampler |
+| `nativeLastStats(handle): String` | metrics of the last successful generation: `promptTokens, generatedTokens, prefillMs, ttftMs, decodeMs, totalMs, tokensPerSecond, limitReached` (tab-separated; empty before any generation) |
+| `nativeModelMeta(handle): String` | 14 tab-separated metadata fields: architecture, general.name, file_type, size_label, chat-template kind (`hy-mt2`/`hunyuan`/`chatml`/`other`/empty), template chars, general.sampling.temp/top_k/top_p, bos id, eos id, n_ctx_train, tokenizer.ggml.pre, add_bos_token |
 
 Error contract: failures throw `LlamaNativeException(code, message)`; codes are mirrored in
 `LlamaErrorCode` (`CANCELLED`, `INVALID_ARGUMENT`, `MODEL_LOAD_FAILED`, `OUT_OF_MEMORY`,
@@ -82,6 +86,22 @@ Behaviour details:
 - CPU only (`n_gpu_layers = 0`), one `llama_context` per handle, fresh `llama_memory_clear` before
   every request, prompt formatted with `llama_chat_apply_template` (ChatML fallback when the model
   has no supported template).
+- **Raw-prompt path for dedicated translation models.** `llama_chat_apply_template` uses substring
+  heuristics; Hy-MT2's template (`hunyuan-dense` arch) contains both `<｜hy_Assistant｜>` and
+  `<｜hy_begin▁of▁sentence｜>` and is therefore misclassified as the incompatible Hunyuan-VL
+  layout. The plain-translation profile (`OnDeviceModelProfile.HY_MT2_PLAIN`) instead builds the
+  official template itself
+  (`<｜hy_begin▁of▁sentence｜><｜hy_User｜>{instruction}\n\n{source}<｜hy_Assistant｜>`) and calls
+  `nativeGenerateRaw`. Since hunyuan-dense vocab has `add_bos=false`, the BOS marker is part of
+  the raw prompt; special tokens are parsed because `parse_special=true`.
+- Sampling: `temperature <= 0` → greedy; otherwise the chain is optional repetition penalties
+  (raw path, `llama_sampler_init_penalties`, `penalty_last_n=64`, `repeatPenalty>1.0`) → top-k →
+  top-p → temp → dist(seed). Stop condition is the model's EOG token (`llama_vocab_is_eog`),
+  `maxTokens`, or the 1 MiB output cap.
+- Timing: `prefillMs` is measured around the first `llama_process` (prompt batch), `ttftMs` from
+  call start to the first sampled token, `decodeMs` from first token to the end, `totalMs` the
+  whole native call. Stats are stored per session (guarded by the session mutex) and read with
+  `nativeLastStats` right after generation on the same worker thread.
 - Cancellation: an atomic request id + abort callback
   (`llama_set_abort_callback`) stops `llama_process` mid-decode; the loop also checks the flag
   between tokens. A stale cancellation for an older request id is ignored.

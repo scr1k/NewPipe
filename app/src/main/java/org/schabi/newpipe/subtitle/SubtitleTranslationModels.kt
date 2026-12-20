@@ -7,6 +7,7 @@ package org.schabi.newpipe.subtitle
 
 import java.net.URI
 import java.util.Locale
+import org.schabi.newpipe.subtitle.prefetch.PrefetchBufferMode
 
 /**
  * The service used to translate subtitle cues.
@@ -180,7 +181,23 @@ data class SubtitleTranslationConfig(
     /** CPU threads used for on-device inference. */
     val onDeviceThreads: Int = DEFAULT_ON_DEVICE_THREADS,
     val targetLanguage: String = TranslationLanguages.defaultCode(),
-    val showOriginal: Boolean = true
+    val showOriginal: Boolean = true,
+    /** Pre-translate the full subtitle timeline before/while playing, instead of per-cue only. */
+    val prefetchEnabled: Boolean = true,
+    /** Prefetch buffer preset or adaptive mode. */
+    val prefetchBufferMode: PrefetchBufferMode = PrefetchBufferMode.AUTO,
+    /** When paused, keep filling the buffer up to the target instead of stopping immediately. */
+    val prefetchContinueWhenPaused: Boolean = true,
+    /** If the full timeline cannot be prefetched, fall back to queued real-time translation. */
+    val prefetchFallbackRealtime: Boolean = true,
+    /** User glossary, one `source = target` per line. */
+    val glossary: String = "",
+    /** Multiplier for AI caption text sizes (1.0 = current design). */
+    val captionFontScale: Float = 1.0f,
+    /** Extra bottom offset for the AI caption card in dp. */
+    val captionBottomOffsetDp: Int = 0,
+    /** Opacity of the AI caption card in 0.4..1.0. */
+    val captionOpacity: Float = 1.0f
 ) {
     fun activeBaseUrl(): String = if (provider == TranslationProvider.DEEPSEEK) {
         deepSeekBaseUrl

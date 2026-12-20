@@ -119,6 +119,7 @@ import org.schabi.newpipe.player.ui.PlayerUi;
 import org.schabi.newpipe.player.ui.PlayerUiList;
 import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
+import org.schabi.newpipe.subtitle.prefetch.SubtitlePrefetchController;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.ListHelper;
@@ -217,6 +218,8 @@ public final class Player implements PlaybackListener, Listener {
     private final LoadController loadController;
     @NonNull
     private final DefaultRenderersFactory renderFactory;
+    @NonNull
+    private final SubtitlePrefetchController subtitlePrefetchController;
 
     @NonNull
     private final VideoPlaybackResolver videoResolver;
@@ -321,6 +324,7 @@ public final class Player implements PlaybackListener, Listener {
                 new MediaSessionPlayerUi(this, mediaSession, sessionConnector),
                 new NotificationPlayerUi(this)
         );
+        subtitlePrefetchController = new SubtitlePrefetchController(service, this);
     }
 
     private VideoPlaybackResolver.QualityResolver getQualityResolver() {
@@ -704,6 +708,7 @@ public final class Player implements PlaybackListener, Listener {
         stopActivityBinding();
 
         destroyPlayer();
+        subtitlePrefetchController.destroy();
         unregisterBroadcastReceiver();
 
         databaseUpdateDisposable.clear();
@@ -2340,6 +2345,11 @@ public final class Player implements PlaybackListener, Listener {
 
     public ExoPlayer getExoPlayer() {
         return simpleExoPlayer;
+    }
+
+    @NonNull
+    public SubtitlePrefetchController getSubtitlePrefetchController() {
+        return subtitlePrefetchController;
     }
 
     public boolean isStopped() {

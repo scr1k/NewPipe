@@ -118,6 +118,43 @@ object LlamaBridge {
         seed: Int
     ): String
 
+    /**
+     * Runs one blocking completion from a ready-made prompt without applying the model's chat
+     * template. The prompt must contain the model's special tokens itself (e.g. Hy-MT2's
+     * `<｜hy_begin▁of▁sentence｜>...<｜hy_Assistant｜>`); it is tokenized with
+     * `add_special = false, parse_special = true`. [repeatPenalty] > 1.0 enables repetition
+     * penalty (0 or 1.0 = disabled).
+     */
+    @JvmStatic
+    external fun nativeGenerateRaw(
+        handle: Long,
+        requestId: Long,
+        prompt: String,
+        maxTokens: Int,
+        temperature: Float,
+        topK: Int,
+        topP: Float,
+        seed: Int,
+        repeatPenalty: Float
+    ): String
+
+    /**
+     * Metrics of the last successful [nativeGenerate] / [nativeGenerateRaw] call, as a
+     * tab-separated string: `promptTokens, generatedTokens, prefillMs, ttftMs, decodeMs,
+     * totalMs, tokensPerSecond, limitReached`; empty when no generation succeeded yet.
+     */
+    @JvmStatic
+    external fun nativeLastStats(handle: Long): String
+
+    /**
+     * Model metadata as a tab-separated string (14 fields): architecture, general.name,
+     * general.file_type, general.size_label, chat template kind, chat template chars,
+     * general.sampling.temp, top_k, top_p, bos id, eos id, n_ctx_train, tokenizer.ggml.pre,
+     * add_bos_token. Empty fields mean the GGUF did not carry that key.
+     */
+    @JvmStatic
+    external fun nativeModelMeta(handle: Long): String
+
     /** Tab-separated model metadata: description, params, size, train context, name. */
     @JvmStatic
     external fun nativeModelInfo(handle: Long): String

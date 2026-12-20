@@ -6,6 +6,10 @@
     <string name="ai_translate_off_description">AI subtitle translation is off. Long-press for settings.</string>
     <string name="ai_translate_status_loading">✦ %1$s · Translating…</string>
     <string name="ai_translate_status_done">✦ %1$s · AI translation</string>
+    <string name="ai_translate_prefetch_loading_model">✦ Preparing the on-device model…</string>
+    <string name="ai_translate_prefetch_loading_timeline">✦ Preparing the subtitle timeline…</string>
+    <string name="ai_translate_prefetch_ready">✦ %1$s · Pre-translated · %2$ds buffered</string>
+    <string name="ai_translate_prefetch_buffering">✦ %1$s · Pre-translating · %2$ds / %3$ds buffered</string>
     <string name="ai_translate_provider_local_short">Local model</string>
     <string name="ai_translate_provider_ondevice_short">On-device</string>
 
@@ -86,4 +90,92 @@
     <string name="ai_translate_test_success">Connection works: “%1$s”</string>
     <string name="ai_translate_settings_saved">Settings saved. Pick a subtitle track in the player and tap AI.</string>
     <string name="ai_translate_footer">Only subtitle text is used for translation. Video and audio never leave your device; On-device GGUF sends nothing off the device.</string>
+
+    <!-- Model management (Stage 2): catalog, download, verify, install -->
+    <string name="ai_translate_model_recommended_title">Recommended models</string>
+    <string name="ai_translate_model_recommended_summary">Verified GGUF downloads from official releases. Files stay in app storage; nothing is uploaded.</string>
+    <string name="ai_translate_model_installed_title">Installed models</string>
+    <string name="ai_translate_model_installed_empty">No GGUF models yet. Download one above or import a file.</string>
+    <string name="ai_translate_model_download_hint">Keep NewPipe open while downloading. If a transfer is interrupted, the partial file is kept and resumes automatically.</string>
+    <string name="ai_translate_model_resource_info_loading">Checking available memory and storage…</string>
+    <string name="ai_translate_model_resource_info">Available memory: %1$s · free storage: %2$s</string>
+    <string name="ai_translate_model_meta">%1$s · %2$s · %3$s</string>
+    <string name="ai_translate_model_info">%1$s · %2$s</string>
+    <string name="ai_translate_model_memory">Needs about %1$s of free memory · %2$d GB+ phone recommended</string>
+    <string name="ai_translate_model_source">Source: %1$s ↗</string>
+    <string name="ai_translate_model_tag_dedicated">Dedicated translation</string>
+    <string name="ai_translate_model_tag_general">General-purpose</string>
+    <string name="ai_translate_model_languages_count">%1$d languages</string>
+    <string name="ai_translate_model_languages_multilingual">Multilingual</string>
+    <string name="ai_translate_model_desc_hy_mt2">Translation-specialised 1.8B model covering 33 languages. Best subtitle quality; the largest download here.</string>
+    <string name="ai_translate_model_desc_qwen_05b">Lightweight general-purpose model. Fastest and smallest; a good fit for 4 GB phones.</string>
+    <string name="ai_translate_model_desc_qwen_15b">General-purpose 1.5B model with better quality than 0.5B; slower and needs more memory.</string>
+    <string name="ai_translate_model_desc_generic">GGUF model from the project catalog.</string>
+    <string name="ai_translate_model_download">Download</string>
+    <string name="ai_translate_model_resume">Resume</string>
+    <string name="ai_translate_model_resume_percent">Resume (%1$d%%)</string>
+    <string name="ai_translate_model_retry">Retry</string>
+    <string name="ai_translate_model_cancel">Cancel</string>
+    <string name="ai_translate_model_use">Use</string>
+    <string name="ai_translate_model_selected">Selected</string>
+    <string name="ai_translate_model_status_installed">Downloaded · SHA-256 and GGUF verified</string>
+    <string name="ai_translate_model_status_partial">Paused at %1$s of %2$s — tap Resume to continue</string>
+    <string name="ai_translate_model_status_downloading">Downloading %1$s / %2$s · %3$s/s</string>
+    <string name="ai_translate_model_status_downloading_nospeed">Downloading %1$s / %2$s</string>
+    <string name="ai_translate_model_status_verifying">Verifying SHA-256 and GGUF header…</string>
+    <string name="ai_translate_model_status_completed">Downloaded and verified: %1$s. Tap Save settings to apply.</string>
+    <string name="ai_translate_model_status_paused">Download paused at %1$d%% — tap Resume to continue.</string>
+    <string name="ai_translate_model_status_starting">Starting download: %1$s</string>
+    <string name="ai_translate_model_status_busy">Another model is downloading. Cancel it or wait before starting a new one.</string>
+    <string name="ai_translate_model_selected_hint">Selected %1$s. Tap Save settings to apply.</string>
+    <string name="ai_translate_model_installed_meta">%1$s · %2$s</string>
+    <string name="ai_translate_model_source_hf">Hugging Face</string>
+    <string name="ai_translate_model_source_modelscope">ModelScope</string>
+    <string name="ai_translate_model_source_hf_mirror">HF Mirror</string>
+    <string name="ai_translate_model_error_storage">Not enough free storage. Free up space and resume.</string>
+    <string name="ai_translate_model_error_network">Network error. Check your connection and resume.</string>
+    <string name="ai_translate_model_error_timeout">The connection timed out. Resume to continue.</string>
+    <string name="ai_translate_model_error_tls">Secure connection failed. Check your network and retry.</string>
+    <string name="ai_translate_model_error_http">The server returned HTTP %1$d. Retry or use manual import.</string>
+    <string name="ai_translate_model_error_size">The downloaded size does not match the catalog. The partial file was discarded; retry.</string>
+    <string name="ai_translate_model_error_checksum">SHA-256 verification failed. The file was discarded; retry.</string>
+    <string name="ai_translate_model_error_gguf">The downloaded file is not a valid GGUF model; it was discarded.</string>
+    <string name="ai_translate_model_error_io">Could not write the model file. Check storage and retry.</string>
+    <string name="ai_translate_model_error_cancelled">Download cancelled.</string>
+    <string name="ai_translate_model_error_unknown">Download failed. Retry.</string>
+    <string name="ai_translate_model_source_open_failed">No app is available to open this link.</string>
+
+    <!-- Prefetch & translation quality (auto / 30s / 60s / 120s, glossary) -->
+    <string name="ai_translate_prefetch_setting_section">Prefetch &amp; translation quality</string>
+    <string name="ai_translate_prefetch_setting_enable">Pre-translate subtitles ahead of playback</string>
+    <string name="ai_translate_prefetch_setting_enable_summary">Builds a buffer of translated cues around the current position. Falls back to real-time translation when the full timeline is unavailable.</string>
+    <string name="ai_translate_prefetch_setting_buffer_title">Prefetch buffer</string>
+    <string name="ai_translate_prefetch_setting_buffer_summary">How many seconds of upcoming subtitles to translate ahead. Auto adapts to model speed and device load.</string>
+    <string name="ai_translate_prefetch_setting_buffer_auto">Auto (adaptive)</string>
+    <string name="ai_translate_prefetch_setting_buffer_30">30 seconds</string>
+    <string name="ai_translate_prefetch_setting_buffer_60">60 seconds</string>
+    <string name="ai_translate_prefetch_setting_buffer_120">120 seconds</string>
+    <string name="ai_translate_prefetch_setting_buffer_dialog">Prefetch buffer</string>
+    <string name="ai_translate_prefetch_setting_continue">Keep prefetching while paused</string>
+    <string name="ai_translate_prefetch_setting_continue_summary">Continue filling the buffer when playback is paused instead of stopping immediately.</string>
+    <string name="ai_translate_prefetch_setting_fallback">Fall back to real-time translation</string>
+    <string name="ai_translate_prefetch_setting_fallback_summary">If the subtitle timeline cannot be prefetched, translate the current cue on demand.</string>
+    <string name="ai_translate_prefetch_setting_glossary_title">Custom glossary</string>
+    <string name="ai_translate_prefetch_setting_glossary_hint">source = target\none pair per line</string>
+    <string name="ai_translate_prefetch_setting_glossary_summary">One source = target pair per line. Terms are passed to the translation prompt (up to 8000 characters).</string>
+
+    <!-- AI caption appearance + translation cache stats -->
+    <string name="ai_translate_caption_appearance_title">AI caption appearance</string>
+    <string name="ai_translate_caption_appearance_summary">Applies to AI-translated captions in the player after saving. Native subtitles are not affected.</string>
+    <string name="ai_translate_caption_font_scale_label">Caption text size</string>
+    <string name="ai_translate_caption_font_scale_value">%1$d%%</string>
+    <string name="ai_translate_caption_bottom_offset_label">Raise captions above the bottom</string>
+    <string name="ai_translate_caption_bottom_offset_value">%1$d dp</string>
+    <string name="ai_translate_caption_opacity_label">Caption opacity</string>
+    <string name="ai_translate_caption_opacity_value">%1$d%%</string>
+    <string name="ai_translate_cache_stats_loading">Loading translation cache…</string>
+    <string name="ai_translate_cache_stats">Translation cache: %1$d entries · %2$d scopes · %3$s · %4$d saved timelines</string>
+    <string name="ai_translate_cache_stats_unavailable">Translation cache stats are unavailable.</string>
+    <string name="ai_translate_cache_clear_failed">Could not clear the translation cache. Try again.</string>
+    <string name="ai_translate_cache_clearing">Clearing translation cache…</string>
 </resources>

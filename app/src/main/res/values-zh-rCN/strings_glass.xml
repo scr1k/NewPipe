@@ -6,6 +6,10 @@
     <string name="ai_translate_off_description">AI 字幕翻译已关闭，长按可打开设置</string>
     <string name="ai_translate_status_loading">✦ %1$s · 翻译中…</string>
     <string name="ai_translate_status_done">✦ %1$s · AI 译文</string>
+    <string name="ai_translate_prefetch_loading_model">✦ 正在准备端侧模型…</string>
+    <string name="ai_translate_prefetch_loading_timeline">✦ 正在准备字幕时间轴…</string>
+    <string name="ai_translate_prefetch_ready">✦ %1$s · 已预翻译 · 缓冲 %2$d 秒</string>
+    <string name="ai_translate_prefetch_buffering">✦ %1$s · 预翻译中 · 已缓冲 %2$d / %3$d 秒</string>
     <string name="ai_translate_provider_local_short">本地模型</string>
     <string name="ai_translate_provider_ondevice_short">端侧模型</string>
 
@@ -86,4 +90,92 @@
     <string name="ai_translate_test_success">连接成功：“%1$s”</string>
     <string name="ai_translate_settings_saved">设置已保存。在播放器中选择字幕后点按 AI 译。</string>
     <string name="ai_translate_footer">只有字幕文本用于翻译：视频和音频不会离开你的设备；端侧 GGUF 模式不会把字幕发送到设备外。</string>
+
+    <!-- 模型管理（Stage 2）：推荐目录、下载、校验、安装 -->
+    <string name="ai_translate_model_recommended_title">推荐模型</string>
+    <string name="ai_translate_model_recommended_summary">来自官方发布的已校验 GGUF 下载。文件仅保存在应用存储中，不会上传。</string>
+    <string name="ai_translate_model_installed_title">已安装模型</string>
+    <string name="ai_translate_model_installed_empty">还没有 GGUF 模型。请从上方下载，或手动导入文件。</string>
+    <string name="ai_translate_model_download_hint">下载时请保持 NewPipe 打开。传输中断后会保留未完成的文件，并可自动续传。</string>
+    <string name="ai_translate_model_resource_info_loading">正在读取可用内存与存储空间…</string>
+    <string name="ai_translate_model_resource_info">可用内存：%1$s · 可用存储：%2$s</string>
+    <string name="ai_translate_model_meta">%1$s · %2$s · %3$s</string>
+    <string name="ai_translate_model_info">%1$s · %2$s</string>
+    <string name="ai_translate_model_memory">需要约 %1$s 可用内存 · 建议 %2$d GB 及以上手机</string>
+    <string name="ai_translate_model_source">来源：%1$s ↗</string>
+    <string name="ai_translate_model_tag_dedicated">专用翻译</string>
+    <string name="ai_translate_model_tag_general">通用指令</string>
+    <string name="ai_translate_model_languages_count">%1$d 种语言</string>
+    <string name="ai_translate_model_languages_multilingual">多语言</string>
+    <string name="ai_translate_model_desc_hy_mt2">面向 33 种语言的专用翻译 1.8B 模型。字幕翻译质量最佳，也是本页最大的下载项。</string>
+    <string name="ai_translate_model_desc_qwen_05b">轻量通用模型，速度最快、体积最小，适合 4 GB 内存手机。</string>
+    <string name="ai_translate_model_desc_qwen_15b">通用 1.5B 模型，质量优于 0.5B，但速度更慢、占用内存更多。</string>
+    <string name="ai_translate_model_desc_generic">来自项目推荐目录的 GGUF 模型。</string>
+    <string name="ai_translate_model_download">下载</string>
+    <string name="ai_translate_model_resume">继续下载</string>
+    <string name="ai_translate_model_resume_percent">继续下载（%1$d%%）</string>
+    <string name="ai_translate_model_retry">重试</string>
+    <string name="ai_translate_model_cancel">取消</string>
+    <string name="ai_translate_model_use">使用</string>
+    <string name="ai_translate_model_selected">已选中</string>
+    <string name="ai_translate_model_status_installed">已下载 · SHA-256 与 GGUF 校验通过</string>
+    <string name="ai_translate_model_status_partial">已暂停：%1$s / %2$s，点按“继续下载”恢复</string>
+    <string name="ai_translate_model_status_downloading">正在下载 %1$s / %2$s · %3$s/s</string>
+    <string name="ai_translate_model_status_downloading_nospeed">正在下载 %1$s / %2$s</string>
+    <string name="ai_translate_model_status_verifying">正在校验 SHA-256 与 GGUF 文件头…</string>
+    <string name="ai_translate_model_status_completed">已下载并校验：%1$s。点按“保存设置”后生效。</string>
+    <string name="ai_translate_model_status_paused">下载已在 %1$d%% 处暂停，点按“继续下载”恢复。</string>
+    <string name="ai_translate_model_status_starting">开始下载：%1$s</string>
+    <string name="ai_translate_model_status_busy">另一个模型正在下载。请先取消或等待其完成。</string>
+    <string name="ai_translate_model_selected_hint">已选择 %1$s。点按“保存设置”后生效。</string>
+    <string name="ai_translate_model_installed_meta">%1$s · %2$s</string>
+    <string name="ai_translate_model_source_hf">Hugging Face</string>
+    <string name="ai_translate_model_source_modelscope">ModelScope</string>
+    <string name="ai_translate_model_source_hf_mirror">HF Mirror</string>
+    <string name="ai_translate_model_error_storage">存储空间不足，请清理空间后继续下载。</string>
+    <string name="ai_translate_model_error_network">网络错误，请检查网络后继续下载。</string>
+    <string name="ai_translate_model_error_timeout">连接超时，继续下载即可恢复。</string>
+    <string name="ai_translate_model_error_tls">安全连接失败，请检查网络后重试。</string>
+    <string name="ai_translate_model_error_http">服务器返回 HTTP %1$d，请重试或手动导入模型。</string>
+    <string name="ai_translate_model_error_size">下载大小与目录不一致，未完成的文件已丢弃，请重试。</string>
+    <string name="ai_translate_model_error_checksum">SHA-256 校验失败，文件已丢弃，请重试。</string>
+    <string name="ai_translate_model_error_gguf">下载的文件不是有效的 GGUF 模型，已丢弃。</string>
+    <string name="ai_translate_model_error_io">写入模型文件失败，请检查存储空间后重试。</string>
+    <string name="ai_translate_model_error_cancelled">下载已取消。</string>
+    <string name="ai_translate_model_error_unknown">下载失败，请重试。</string>
+    <string name="ai_translate_model_source_open_failed">没有可用于打开此链接的应用。</string>
+
+    <!-- 预翻译与翻译质量（自动 / 30 秒 / 60 秒 / 120 秒、术语表） -->
+    <string name="ai_translate_prefetch_setting_section">预翻译与翻译质量</string>
+    <string name="ai_translate_prefetch_setting_enable">提前预翻译后续字幕</string>
+    <string name="ai_translate_prefetch_setting_enable_summary">在当前位置附近预翻译字幕并建立缓冲；若无法获取完整时间轴，则回退为实时翻译。</string>
+    <string name="ai_translate_prefetch_setting_buffer_title">预取缓冲范围</string>
+    <string name="ai_translate_prefetch_setting_buffer_summary">提前翻译未来多少秒的字幕。“自动”会根据模型速度与设备负载自适应。</string>
+    <string name="ai_translate_prefetch_setting_buffer_auto">自动（自适应）</string>
+    <string name="ai_translate_prefetch_setting_buffer_30">30 秒</string>
+    <string name="ai_translate_prefetch_setting_buffer_60">60 秒</string>
+    <string name="ai_translate_prefetch_setting_buffer_120">120 秒</string>
+    <string name="ai_translate_prefetch_setting_buffer_dialog">预取缓冲范围</string>
+    <string name="ai_translate_prefetch_setting_continue">暂停时继续预翻译</string>
+    <string name="ai_translate_prefetch_setting_continue_summary">播放暂停时继续填充缓冲，而不是立即停止。</string>
+    <string name="ai_translate_prefetch_setting_fallback">无法预取时回退实时翻译</string>
+    <string name="ai_translate_prefetch_setting_fallback_summary">如果字幕时间轴无法预取，则按需翻译当前字幕。</string>
+    <string name="ai_translate_prefetch_setting_glossary_title">自定义术语表</string>
+    <string name="ai_translate_prefetch_setting_glossary_hint">原文 = 译文\n每行一组</string>
+    <string name="ai_translate_prefetch_setting_glossary_summary">每行一组“原文 = 译文”，会随翻译提示词传给模型（最多 8000 字符）。</string>
+
+    <!-- AI 字幕外观与翻译缓存统计 -->
+    <string name="ai_translate_caption_appearance_title">AI 字幕外观</string>
+    <string name="ai_translate_caption_appearance_summary">保存后作用于播放器中的 AI 译文字幕；不影响原生字幕。</string>
+    <string name="ai_translate_caption_font_scale_label">字幕字号</string>
+    <string name="ai_translate_caption_font_scale_value">%1$d%%</string>
+    <string name="ai_translate_caption_bottom_offset_label">字幕上移距离</string>
+    <string name="ai_translate_caption_bottom_offset_value">%1$d dp</string>
+    <string name="ai_translate_caption_opacity_label">字幕不透明度</string>
+    <string name="ai_translate_caption_opacity_value">%1$d%%</string>
+    <string name="ai_translate_cache_stats_loading">正在读取翻译缓存…</string>
+    <string name="ai_translate_cache_stats">翻译缓存：%1$d 条译文 · %2$d 个缓存范围 · %3$s · %4$d 条时间轴</string>
+    <string name="ai_translate_cache_stats_unavailable">暂时无法读取翻译缓存统计。</string>
+    <string name="ai_translate_cache_clear_failed">清除翻译缓存失败，请重试。</string>
+    <string name="ai_translate_cache_clearing">正在清除翻译缓存…</string>
 </resources>

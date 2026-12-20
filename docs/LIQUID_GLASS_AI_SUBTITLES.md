@@ -413,9 +413,15 @@ ModelScope，**未打进 APK**）先 push 到 `/sdcard/Download/`。
 - 正式 release/continuous 仅 arm64-v8a；本机 **未在真实 arm64 设备上运行**（只静态验证 ELF 对齐），
   x86_64 模拟器验证的是同一份 llama.cpp 源码/接口。真实 16 KB 页物理设备、不同厂商热/省电策略、
   跨窗口 blur、抽屉 blur 在低端机上的帧率需真机复核。
-- 端侧 JNI 覆盖加载/生成/取消/错误映射；未实现流式 token 回调（逐 cue 完整返回）、模型下载器
-  （用户自行准备 GGUF）或模型管理多选（当前保存导入的模型并可删除）。
-- LLM 翻译是逐 cue「出现即译」：无未来字幕预取；网络/首 token 延迟期间显示原文与加载状态。
+- 端侧 JNI 覆盖加载/生成/取消/错误映射；未实现流式 token 回调（逐 cue 完整返回）。阶段二新增
+  推荐模型目录、可续传/校验 SHA-256 的下载器、Hy-MT2 raw-prompt 适配与指标日志；详见
+  [STAGE2_PREFETCH_AND_MODELS.md](STAGE2_PREFETCH_AND_MODELS.md)。Hy-MT2 仅在 x86_64 模拟器完成
+  单 cue 生成（极慢）；真机 ARM64 仍未验证。
+- 阶段二新增整条时间轴预翻译（30/60/120/AUTO 缓冲、暂停续填、seek 重排、持久 Room 缓存、
+  上下文/术语表）与直播/失败时的实时降级队列；旧的逐 cue「出现即译」仅作为无时间轴回退保留。
+  预翻译的调度器归 Player 所有，Overlay 只渲染，不再因 cue 变化取消在飞推理。阶段一发布说明中
+  的「无预取」限制已由阶段二解决，模拟器验证证据与限制见
+  [STAGE2_PREFETCH_AND_MODELS.md](STAGE2_PREFETCH_AND_MODELS.md)。
 - 模拟器最终 QA 无默认网络（Wi-Fi/蜂窝未启用），未在本次截图里验证 Live feed 实际加载与真实
   YouTube 播放页的字幕 `onCues`；播放器玻璃字幕由 debug 预览 Activity 用真实 `PlayerBinding` +
   真实 `SubtitleTranslationOverlay` + 真实 HTTP/端侧管线验证（`VideoPlayerUi.onCues` 是同一入口）。
@@ -429,4 +435,5 @@ ModelScope，**未打进 APK**）先 push 到 `/sdcard/Download/`。
 - llama.cpp：MIT（vendored v1.2.0；见 `app/src/main/cpp/llama.cpp/LICENSE`、`AUTHORS`、`licenses/`）。
 - AGSL / `RuntimeShader` / `RenderEffect` / `RenderNode`：Android 平台 API（API 31+，本项目 minSdk 35）。
 - 调研与设计参考：[research-ui-subtitles.md](research-ui-subtitles.md)、[Android 15+ 审计](ANDROID15_MODERNIZATION_AUDIT.md)、
-  [AGSL 架构](AGSL_GLASS_ARCHITECTURE.md)、[端侧推理](ONDEVICE_LLM.md)。
+  [AGSL 架构](AGSL_GLASS_ARCHITECTURE.md)、[端侧推理](ONDEVICE_LLM.md)、
+  [阶段二预翻译与模型适配](STAGE2_PREFETCH_AND_MODELS.md)。

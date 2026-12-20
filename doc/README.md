@@ -12,7 +12,10 @@
 > [docs/LIQUID_GLASS_AI_SUBTITLES.md](/docs/LIQUID_GLASS_AI_SUBTITLES.md) (Chinese), the Android 15
 > modernization audit in [docs/ANDROID15_MODERNIZATION_AUDIT.md](/docs/ANDROID15_MODERNIZATION_AUDIT.md),
 > the renderer design in [docs/AGSL_GLASS_ARCHITECTURE.md](/docs/AGSL_GLASS_ARCHITECTURE.md) and the
-> on-device inference notes in [docs/ONDEVICE_LLM.md](/docs/ONDEVICE_LLM.md).
+> on-device inference notes in [docs/ONDEVICE_LLM.md](/docs/ONDEVICE_LLM.md). Stage 2 adds
+> full-timeline pre-translation, a persistent scope-keyed translation cache, context-aware
+> prompts, Hy-MT2 model adaptation and a verified model catalog/downloader — see
+> [docs/STAGE2_PREFETCH_AND_MODELS.md](/docs/STAGE2_PREFETCH_AND_MODELS.md).
 > Upstream NewPipe documentation continues below.
 
 <p align="center"><a href="https://f-droid.org/packages/org.schabi.newpipe/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" width=206/></a></p>

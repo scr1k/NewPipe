@@ -422,7 +422,193 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="@string/ai_translate_ondevice_note" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@color/glass_drawer_divider" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/onDeviceResourceInfo"
+                        style="@style/GlassHelper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/ai_translate_model_resource_info_loading" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassFieldLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/ai_translate_model_recommended_title" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassHelper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/ai_translate_model_recommended_summary" />
+
+                    <LinearLayout
+                        android:id="@+id/recommendedModelsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassFieldLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/ai_translate_model_installed_title" />
+
+                    <LinearLayout
+                        android:id="@+id/installedModelsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        style="@style/GlassHelper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/ai_translate_model_download_hint" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- Prefetch & translation quality card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_glass_panel"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_section" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/prefetchEnabledSwitch"
+                    style="@style/GlassSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ai_translate_prefetch_setting_enable" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_enable_summary" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/glass_drawer_divider" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_buffer_title" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/prefetchBufferButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_glass_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="@color/glass_text_primary"
+                    android:textSize="15sp" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/ai_translate_prefetch_setting_buffer_summary" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/prefetchContinueSwitch"
+                    style="@style/GlassSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ai_translate_prefetch_setting_continue" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_continue_summary" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/prefetchFallbackSwitch"
+                    style="@style/GlassSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ai_translate_prefetch_setting_fallback" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_fallback_summary" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/glass_drawer_divider" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_prefetch_setting_glossary_title" />
+
+                <EditText
+                    android:id="@+id/glossaryInput"
+                    style="@style/GlassInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="top|start"
+                    android:hint="@string/ai_translate_prefetch_setting_glossary_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:maxLines="7"
+                    android:minLines="3"
+                    android:scrollbars="vertical"
+                    android:singleLine="false" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/ai_translate_prefetch_setting_glossary_summary" />
             </LinearLayout>
 
             <!-- Playback and display card -->
@@ -504,12 +690,116 @@
                     android:layout_height="wrap_content"
                     android:text="@string/ai_translate_show_original_summary" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/glass_drawer_divider" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_translate_caption_appearance_title" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/ai_translate_caption_appearance_summary" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/ai_translate_caption_font_scale_label" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/captionFontScaleButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_glass_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="@color/glass_text_primary"
+                    android:textSize="15sp" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/ai_translate_caption_bottom_offset_label" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/captionBottomOffsetButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_glass_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="@color/glass_text_primary"
+                    android:textSize="15sp" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    style="@style/GlassFieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/ai_translate_caption_opacity_label" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/captionOpacityButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_glass_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="@color/glass_text_primary"
+                    android:textSize="15sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/glass_drawer_divider" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/cacheStatsText"
+                    style="@style/GlassHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/ai_translate_cache_stats_loading" />
+
                 <Button
                     android:id="@+id/clearCacheButton"
                     style="@style/GlassSecondaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/ai_translate_clear_cache" />
             </LinearLayout>
 

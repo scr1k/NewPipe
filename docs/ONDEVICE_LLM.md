@@ -257,3 +257,31 @@ stability. No crash / ANR / `AndroidRuntime` FATAL was observed.
 - GGUF v1 headers are accepted for import but not fully parsed; full validation is llama.cpp's.
 - The debug-only `SubtitleGlassPreviewActivity` QA harness still saves a LOCAL provider config on
   launch; don't use it for on-device testing without adjusting it.
+
+## Stage 2 update (2026-12-20): Hy-MT2 adaptation, context batches and metrics
+
+Stage 2 supersedes the "always chat template + JSON prompt" path for dedicated translation
+models while keeping the old JNI entry points compatible:
+
+- JNI adds `nativeGenerateRaw` (caller-built prompt, optional repetition penalty),
+  `nativeLastStats` (prompt/generated tokens, prefill, TTFT, decode, total, tok/s) and
+  `nativeModelMeta` (architecture, file type, template kind, sampling defaults, EOS, ctx train).
+- `OnDeviceModelProfile` detects `HY_MT2_PLAIN` (`hunyuan-dense` architecture / `hy_User`
+  template / filename), `QWEN_CHAT` and `GENERIC`. Hy-MT2 uses its official raw chat template
+  (`<｜hy_begin▁of▁sentence｜><｜hy_User｜>…<｜hy_Assistant｜>`), the Structured Data 2 background
+  prompt for context/glossary, sampling temp 0.7 / top-p 0.6 / top-k 20 / repetition penalty 1.05,
+  and plain-text output; Qwen/generic models keep the shared contextual JSON protocol with batches
+  of at most two cues and partial-id retries (`SubtitleTranslationProtocol.parseTranslationsPartial`).
+- **Emulator evidence (x86_64 API 35, software CPU, no AVX)**: Hy-MT2-1.8B-Q4_K_M (SHA-256
+  `dc5f44fc…6699`, Apache-2.0) was loaded by vendored llama.cpp v1.2.0 with `n_ctx=2048`,
+  `threads=4` (`NewPipeLlama: model loaded ...`), EOG 120020; process PSS ≈1.57 GB / RSS ≈1.73 GB.
+  One real raw-prompt generation completed: cue 220 `And I do the I do the unthinkable.` →
+  `我做了难以想象的事情。` with `generated 6 token(s), 33 byte(s) | prompt=112 tok,
+  prefill=143654 ms, ttft=143720 ms, decode=190869 ms` (≈5.6 min total on this emulator).
+  The result was cached under `dedicated-mt-v1` with the full-file SHA-256 fingerprint and the UI
+  switched AUTO buffering to 120 s because of the very low observed throughput. **Only one cue was
+  generated**; multi-cue throughput, quality, glossary/context benefit and Qwen contextual JSON
+  were not re-run on the emulator. No real ARM64 phone was available; all phone
+  performance/temperature values are unknown. See
+  [STAGE2_PREFETCH_AND_MODELS.md](STAGE2_PREFETCH_AND_MODELS.md) for the complete architecture,
+  155 JVM tests and honest coverage table.

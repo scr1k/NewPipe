@@ -21,6 +21,8 @@
 #include <llama.h>
 
 #include <atomic>
+#include <chrono>
+#include <cstdio>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -211,6 +213,20 @@ struct LlamaSession {
     std::mutex mutex;
     std::atomic<bool> cancelRequested{false};
     std::atomic<int64_t> activeRequest{0};
+
+    // Metrics of the most recent successful generation (guarded by mutex).
+    struct LastStats {
+        int32_t promptTokens = 0;
+        int32_t generatedTokens = 0;
+        int64_t prefillMs = 0;
+        int64_t ttftMs = 0;
+        int64_t decodeMs = 0;
+        int64_t totalMs = 0;
+        double tokensPerSecond = 0.0;
+        bool limitReached = false;
+        bool valid = false;
+    };
+    LastStats lastStats;
 };
 
 void llamaLogCallback(enum ggml_log_level level, const char * text, void * /* user_data */) {
@@ -286,6 +302,318 @@ struct BatchGuard {
         }
     }
 };
+
+// ---------------------------------------------------------------------------
+// Generation helpers shared by the chat-template and raw-prompt entry points
+// ---------------------------------------------------------------------------
+
+using SteadyClock = std::chrono::steady_clock;
+
+int64_t msBetween(SteadyClock::time_point from, SteadyClock::time_point to) {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(to - from).count();
+}
+
+bool validSamplingParams(jint maxTokens, jfloat temperature, jint topK, jfloat topP,
+                         jfloat repeatPenalty) {
+    if (maxTokens < 1 || maxTokens > MAX_TOKENS_LIMIT) {
+        return false;
+    }
+    if (topK < 0 || topK > 1000 || topP < 0.0f || topP > 1.0f) {
+        return false;
+    }
+    if (temperature < 0.0f || temperature > 5.0f) {
+        return false;
+    }
+    // 0.0 means "use the default" (no penalty); values below 1.0 would reward repetition.
+    if (repeatPenalty < 0.0f || repeatPenalty > 4.0f) {
+        return false;
+    }
+    return true;
+}
+
+// Runs one blocking generation. [addSpecial] controls whether llama_tokenize adds the
+// tokenizer's special tokens: chat-template prompts use true; raw prompts that already
+// contain the model's special tokens (e.g. Hy-MT2's <｜hy_begin▁of▁sentence｜>) use false.
+// [prompt] is always tokenized with parse_special = true.
+jstring generateImpl(JNIEnv * env, LlamaSession * session, jlong requestId,
+                     const std::string & prompt, bool addSpecial,
+                     jint maxTokens, jfloat temperature, jint topK, jfloat topP,
+                     jint seed, jfloat repeatPenalty) {
+    if (session == nullptr || session->ctx == nullptr || session->model == nullptr) {
+        throwLlamaError(env, ERR_INVALID_ARGUMENT, "model is not loaded");
+        return nullptr;
+    }
+    if (!validSamplingParams(maxTokens, temperature, topK, topP, repeatPenalty)) {
+        throwLlamaError(env, ERR_INVALID_ARGUMENT, "invalid sampling parameters");
+        return nullptr;
+    }
+    if (prompt.empty()) {
+        throwLlamaError(env, ERR_INVALID_ARGUMENT, "prompt is empty");
+        return nullptr;
+    }
+
+    std::lock_guard<std::mutex> lock(session->mutex);
+    session->cancelRequested.store(false, std::memory_order_release);
+    session->activeRequest.store(requestId, std::memory_order_release);
+    struct ActiveRequestReset {
+        LlamaSession * session;
+        ~ActiveRequestReset() {
+            session->activeRequest.store(0, std::memory_order_release);
+        }
+    } activeReset{session};
+    session->lastStats.valid = false;
+
+    llama_context * ctx = session->ctx;
+    const llama_vocab * vocab = session->vocab;
+    const uint32_t nCtx = session->nCtx;
+    const auto tStart = SteadyClock::now();
+
+    try {
+        // First call returns -needed (negative) when the buffer is too small.
+        int32_t nPrompt = -llama_tokenize(
+                vocab, prompt.data(), static_cast<int32_t>(prompt.size()), nullptr, 0,
+                addSpecial, /* parse_special = */ true);
+        if (nPrompt <= 0) {
+            if (session->cancelRequested.load(std::memory_order_acquire)) {
+                throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
+            } else {
+                throwLlamaError(env, ERR_INTERNAL, "failed to tokenize the prompt");
+            }
+            return nullptr;
+        }
+        if (static_cast<uint32_t>(nPrompt) + static_cast<uint32_t>(maxTokens) + 4u > nCtx) {
+            throwLlamaError(env, ERR_CONTEXT_OVERFLOW,
+                            "prompt and max tokens exceed the context size");
+            return nullptr;
+        }
+        std::vector<llama_token> promptTokens(static_cast<size_t>(nPrompt));
+        if (llama_tokenize(vocab, prompt.data(), static_cast<int32_t>(prompt.size()),
+                           promptTokens.data(), nPrompt, addSpecial, true) < 0) {
+            throwLlamaError(env, ERR_INTERNAL, "failed to tokenize the prompt");
+            return nullptr;
+        }
+        const auto tTokenized = SteadyClock::now();
+
+        // Fresh conversation for every request (no KV prefix reuse yet).
+        llama_memory_clear(llama_get_memory(ctx), true);
+
+        SamplerGuard samplerGuard;
+        samplerGuard.sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
+        if (samplerGuard.sampler == nullptr) {
+            throwLlamaError(env, ERR_INTERNAL, "failed to create the sampler chain");
+            return nullptr;
+        }
+        // Repetition penalty is applied before top-k/top-p/temperature, as in llama.cpp's
+        // own examples. penalty_last_n = 64 (recent prompt + generated tokens).
+        if (repeatPenalty > 1.0f) {
+            llama_sampler_chain_add(samplerGuard.sampler,
+                    llama_sampler_init_penalties(
+                            llama_vocab_n_tokens(vocab), 64, repeatPenalty, 0.0f, 0.0f));
+        }
+        if (temperature <= 0.0f) {
+            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_greedy());
+        } else {
+            if (topK > 0) {
+                llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_top_k(topK));
+            }
+            if (topP > 0.0f && topP < 1.0f) {
+                llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_top_p(topP, 1));
+            }
+            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_temp(temperature));
+            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_dist(static_cast<uint32_t>(seed)));
+        }
+
+        BatchGuard batchGuard;
+        batchGuard.batch = llama_batch_ext_init(ctx);
+        if (batchGuard.batch == nullptr) {
+            throwLlamaError(env, ERR_OUT_OF_MEMORY, "failed to create the llama batch");
+            return nullptr;
+        }
+        llama_batch_ext * batch = batchGuard.batch;
+
+        std::string output;
+        output.reserve(1024);
+        const llama_token * tokens = promptTokens.data();
+        int32_t nTokens = nPrompt;
+        llama_token sampled = 0;
+        int32_t generated = 0;
+        bool truncated = false;
+        bool firstProcess = true;
+        bool haveTtft = false;
+        int64_t prefillMs = 0;
+        int64_t ttftMs = 0;
+        SteadyClock::time_point ttftAt = tStart;
+
+        while (true) {
+            if (session->cancelRequested.load(std::memory_order_acquire)) {
+                llama_memory_clear(llama_get_memory(ctx), true);
+                throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
+                return nullptr;
+            }
+            const llama_pos pos0 = llama_memory_seq_pos_max(llama_get_memory(ctx), 0) + 1;
+            if (static_cast<uint32_t>(pos0 + nTokens) > nCtx) {
+                llama_memory_clear(llama_get_memory(ctx), true);
+                throwLlamaError(env, ERR_CONTEXT_OVERFLOW, "context size exceeded while generating");
+                return nullptr;
+            }
+
+            llama_batch_ext_clear(batch);
+            for (int32_t i = 0; i < nTokens; ++i) {
+                const int32_t idx = llama_batch_ext_add_token(batch, 0, tokens[i]);
+                if (idx < 0) {
+                    llama_memory_clear(llama_get_memory(ctx), true);
+                    throwLlamaError(env, ERR_INTERNAL, "failed to add a token to the batch");
+                    return nullptr;
+                }
+                const llama_pos pos = pos0 + i;
+                if (!llama_batch_ext_set_pos(batch, idx, &pos)) {
+                    llama_memory_clear(llama_get_memory(ctx), true);
+                    throwLlamaError(env, ERR_INTERNAL, "failed to set a token position");
+                    return nullptr;
+                }
+            }
+            llama_batch_ext_set_output_logits(batch, nTokens - 1, true);
+
+            const int32_t ret = llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch);
+            if (ret != 0) {
+                llama_memory_clear(llama_get_memory(ctx), true);
+                if (session->cancelRequested.load(std::memory_order_acquire)) {
+                    throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
+                } else if (ret == 2) {
+                    throwLlamaError(env, ERR_ABORTED, "generation aborted by llama.cpp");
+                } else {
+                    throwLlamaError(env, ERR_DECODE_FAILED,
+                                    "llama_process failed with code " + std::to_string(ret));
+                }
+                return nullptr;
+            }
+            if (firstProcess) {
+                prefillMs = msBetween(tTokenized, SteadyClock::now());
+                firstProcess = false;
+            }
+
+            sampled = llama_sampler_sample(samplerGuard.sampler, ctx, -1);
+            if (sampled < 0) {
+                llama_memory_clear(llama_get_memory(ctx), true);
+                throwLlamaError(env, ERR_INTERNAL, "sampler returned an invalid token");
+                return nullptr;
+            }
+            if (!haveTtft) {
+                ttftAt = SteadyClock::now();
+                ttftMs = msBetween(tStart, ttftAt);
+                haveTtft = true;
+            }
+            if (llama_vocab_is_eog(vocab, sampled)) {
+                break;
+            }
+
+            char piece[512];
+            int32_t pieceLen = llama_token_to_piece(
+                    vocab, sampled, piece, static_cast<int32_t>(sizeof(piece)), 0, false);
+            if (pieceLen < 0) {
+                // Token piece larger than our stack buffer.
+                std::vector<char> big(static_cast<size_t>(-pieceLen) + 1, '\0');
+                pieceLen = llama_token_to_piece(
+                        vocab, sampled, big.data(), static_cast<int32_t>(big.size()), 0, false);
+                if (pieceLen > 0) {
+                    output.append(big.data(), static_cast<size_t>(pieceLen));
+                }
+            } else if (pieceLen > 0) {
+                output.append(piece, static_cast<size_t>(pieceLen));
+            }
+
+            ++generated;
+            if (generated >= maxTokens) {
+                truncated = true;
+                break;
+            }
+            if (output.size() >= MAX_OUTPUT_BYTES) {
+                truncated = true;
+                break;
+            }
+            tokens = &sampled;
+            nTokens = 1;
+        }
+
+        const auto tEnd = SteadyClock::now();
+        const int64_t totalMs = msBetween(tStart, tEnd);
+        const int64_t decodeMs = haveTtft ? msBetween(ttftAt, tEnd) : 0;
+        const double tps = generated > 0 && decodeMs > 0
+                ? static_cast<double>(generated) * 1000.0 / static_cast<double>(decodeMs)
+                : 0.0;
+        LlamaSession::LastStats & stats = session->lastStats;
+        stats.promptTokens = nPrompt;
+        stats.generatedTokens = generated;
+        stats.prefillMs = prefillMs;
+        stats.ttftMs = ttftMs;
+        stats.decodeMs = decodeMs;
+        stats.totalMs = totalMs;
+        stats.tokensPerSecond = tps;
+        stats.limitReached = truncated;
+        stats.valid = true;
+
+        LOGI("generated %d token(s), %zu byte(s)%s | prompt=%d tok, prefill=%lld ms, "
+             "ttft=%lld ms, decode=%lld ms (%.1f tok/s)",
+             generated, output.size(), truncated ? " [limit reached]" : "", nPrompt,
+             static_cast<long long>(prefillMs), static_cast<long long>(ttftMs),
+             static_cast<long long>(decodeMs), tps);
+        return fromUtf8(env, output);
+    } catch (const std::bad_alloc &) {
+        throwLlamaError(env, ERR_OUT_OF_MEMORY, "out of memory while generating");
+        return nullptr;
+    } catch (...) {
+        throwLlamaError(env, ERR_INTERNAL, "unexpected native error while generating");
+        return nullptr;
+    }
+}
+
+// Replaces tabs/newlines so a single metadata value stays inside one TSV field.
+std::string sanitizeField(const std::string & value) {
+    std::string out = value;
+    for (char & c : out) {
+        if (c == '\t' || c == '\n' || c == '\r') {
+            c = ' ';
+        }
+    }
+    return out;
+}
+
+std::string readMetaString(llama_model * model, const char * key) {
+    if (model == nullptr || key == nullptr) {
+        return {};
+    }
+    std::vector<char> buf(1024, '\0');
+    int32_t n = llama_model_meta_val_str(model, key, buf.data(), buf.size());
+    if (n < 0) {
+        return {};
+    }
+    if (n >= static_cast<int32_t>(buf.size())) {
+        buf.assign(static_cast<size_t>(n) + 1, '\0');
+        n = llama_model_meta_val_str(model, key, buf.data(), buf.size());
+        if (n < 0) {
+            return {};
+        }
+    }
+    return std::string(buf.data(), static_cast<size_t>(n));
+}
+
+std::string classifyChatTemplate(const std::string & tmpl) {
+    if (tmpl.empty()) {
+        return "";
+    }
+    const bool hyUser = tmpl.find("hy_User") != std::string::npos;
+    const bool hyAssistant = tmpl.find("hy_Assistant") != std::string::npos;
+    if (hyUser && hyAssistant) {
+        return "hy-mt2";
+    }
+    if (hyAssistant) {
+        return "hunyuan";
+    }
+    if (tmpl.find("<|im_start|>") != std::string::npos) {
+        return "chatml";
+    }
+    return "other";
+}
 
 } // namespace
 
@@ -441,11 +769,7 @@ Java_org_schabi_newpipe_subtitle_ondevice_LlamaBridge_nativeGenerate(
         throwLlamaError(env, ERR_INVALID_ARGUMENT, "model is not loaded");
         return nullptr;
     }
-    if (maxTokens < 1 || maxTokens > MAX_TOKENS_LIMIT) {
-        throwLlamaError(env, ERR_INVALID_ARGUMENT, "invalid max tokens");
-        return nullptr;
-    }
-    if (topK < 0 || topK > 1000 || topP < 0.0f || topP > 1.0f) {
+    if (!validSamplingParams(maxTokens, temperature, topK, topP, 1.0f)) {
         throwLlamaError(env, ERR_INVALID_ARGUMENT, "invalid sampling parameters");
         return nullptr;
     }
@@ -455,178 +779,90 @@ Java_org_schabi_newpipe_subtitle_ondevice_LlamaBridge_nativeGenerate(
         throwLlamaError(env, ERR_INVALID_ARGUMENT, "user prompt is empty");
         return nullptr;
     }
+    // Chat-template path: unchanged behaviour (model template or ChatML fallback,
+    // add_special = true, no repetition penalty).
+    const std::string prompt = buildPrompt(session, system, user);
+    return generateImpl(env, session, requestId, prompt, /* addSpecial = */ true,
+                        maxTokens, temperature, topK, topP, seed, 1.0f);
+}
 
-    std::lock_guard<std::mutex> lock(session->mutex);
-    session->cancelRequested.store(false, std::memory_order_release);
-    session->activeRequest.store(requestId, std::memory_order_release);
-    struct ActiveRequestReset {
-        LlamaSession * session;
-        ~ActiveRequestReset() {
-            session->activeRequest.store(0, std::memory_order_release);
-        }
-    } activeReset{session};
-
-    llama_context * ctx = session->ctx;
-    const llama_vocab * vocab = session->vocab;
-    const uint32_t nCtx = session->nCtx;
-
-    try {
-        const std::string prompt = buildPrompt(session, system, user);
-
-        // First call returns -needed (negative) when the buffer is too small.
-        int32_t nPrompt = -llama_tokenize(
-                vocab, prompt.data(), static_cast<int32_t>(prompt.size()), nullptr, 0,
-                /* add_special = */ true, /* parse_special = */ true);
-        if (nPrompt <= 0) {
-            if (session->cancelRequested.load(std::memory_order_acquire)) {
-                throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
-            } else {
-                throwLlamaError(env, ERR_INTERNAL, "failed to tokenize the prompt");
-            }
-            return nullptr;
-        }
-        if (static_cast<uint32_t>(nPrompt) + static_cast<uint32_t>(maxTokens) + 4u > nCtx) {
-            throwLlamaError(env, ERR_CONTEXT_OVERFLOW,
-                            "prompt and max tokens exceed the context size");
-            return nullptr;
-        }
-        std::vector<llama_token> promptTokens(static_cast<size_t>(nPrompt));
-        if (llama_tokenize(vocab, prompt.data(), static_cast<int32_t>(prompt.size()),
-                           promptTokens.data(), nPrompt, true, true) < 0) {
-            throwLlamaError(env, ERR_INTERNAL, "failed to tokenize the prompt");
-            return nullptr;
-        }
-
-        // Fresh conversation for every request.
-        llama_memory_clear(llama_get_memory(ctx), true);
-
-        SamplerGuard samplerGuard;
-        samplerGuard.sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
-        if (samplerGuard.sampler == nullptr) {
-            throwLlamaError(env, ERR_INTERNAL, "failed to create the sampler chain");
-            return nullptr;
-        }
-        if (temperature <= 0.0f) {
-            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_greedy());
-        } else {
-            if (topK > 0) {
-                llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_top_k(topK));
-            }
-            if (topP > 0.0f && topP < 1.0f) {
-                llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_top_p(topP, 1));
-            }
-            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_temp(temperature));
-            llama_sampler_chain_add(samplerGuard.sampler, llama_sampler_init_dist(static_cast<uint32_t>(seed)));
-        }
-
-        BatchGuard batchGuard;
-        batchGuard.batch = llama_batch_ext_init(ctx);
-        if (batchGuard.batch == nullptr) {
-            throwLlamaError(env, ERR_OUT_OF_MEMORY, "failed to create the llama batch");
-            return nullptr;
-        }
-        llama_batch_ext * batch = batchGuard.batch;
-
-        std::string output;
-        output.reserve(1024);
-        const llama_token * tokens = promptTokens.data();
-        int32_t nTokens = nPrompt;
-        llama_token sampled = 0;
-        int32_t generated = 0;
-        bool truncated = false;
-
-        while (true) {
-            if (session->cancelRequested.load(std::memory_order_acquire)) {
-                llama_memory_clear(llama_get_memory(ctx), true);
-                throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
-                return nullptr;
-            }
-            const llama_pos pos0 = llama_memory_seq_pos_max(llama_get_memory(ctx), 0) + 1;
-            if (static_cast<uint32_t>(pos0 + nTokens) > nCtx) {
-                llama_memory_clear(llama_get_memory(ctx), true);
-                throwLlamaError(env, ERR_CONTEXT_OVERFLOW, "context size exceeded while generating");
-                return nullptr;
-            }
-
-            llama_batch_ext_clear(batch);
-            for (int32_t i = 0; i < nTokens; ++i) {
-                const int32_t idx = llama_batch_ext_add_token(batch, 0, tokens[i]);
-                if (idx < 0) {
-                    llama_memory_clear(llama_get_memory(ctx), true);
-                    throwLlamaError(env, ERR_INTERNAL, "failed to add a token to the batch");
-                    return nullptr;
-                }
-                const llama_pos pos = pos0 + i;
-                if (!llama_batch_ext_set_pos(batch, idx, &pos)) {
-                    llama_memory_clear(llama_get_memory(ctx), true);
-                    throwLlamaError(env, ERR_INTERNAL, "failed to set a token position");
-                    return nullptr;
-                }
-            }
-            llama_batch_ext_set_output_logits(batch, nTokens - 1, true);
-
-            const int32_t ret = llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch);
-            if (ret != 0) {
-                llama_memory_clear(llama_get_memory(ctx), true);
-                if (session->cancelRequested.load(std::memory_order_acquire)) {
-                    throwLlamaError(env, ERR_CANCELLED, "generation cancelled");
-                } else if (ret == 2) {
-                    throwLlamaError(env, ERR_ABORTED, "generation aborted by llama.cpp");
-                } else {
-                    throwLlamaError(env, ERR_DECODE_FAILED,
-                                    "llama_process failed with code " + std::to_string(ret));
-                }
-                return nullptr;
-            }
-
-            sampled = llama_sampler_sample(samplerGuard.sampler, ctx, -1);
-            if (sampled < 0) {
-                llama_memory_clear(llama_get_memory(ctx), true);
-                throwLlamaError(env, ERR_INTERNAL, "sampler returned an invalid token");
-                return nullptr;
-            }
-            if (llama_vocab_is_eog(vocab, sampled)) {
-                break;
-            }
-
-            char piece[512];
-            int32_t pieceLen = llama_token_to_piece(
-                    vocab, sampled, piece, static_cast<int32_t>(sizeof(piece)), 0, false);
-            if (pieceLen < 0) {
-                // Token piece larger than our stack buffer.
-                std::vector<char> big(static_cast<size_t>(-pieceLen) + 1, '\0');
-                pieceLen = llama_token_to_piece(
-                        vocab, sampled, big.data(), static_cast<int32_t>(big.size()), 0, false);
-                if (pieceLen > 0) {
-                    output.append(big.data(), static_cast<size_t>(pieceLen));
-                }
-            } else if (pieceLen > 0) {
-                output.append(piece, static_cast<size_t>(pieceLen));
-            }
-
-            ++generated;
-            if (generated >= maxTokens) {
-                truncated = true;
-                break;
-            }
-            if (output.size() >= MAX_OUTPUT_BYTES) {
-                truncated = true;
-                break;
-            }
-            tokens = &sampled;
-            nTokens = 1;
-        }
-
-        LOGI("generated %d token(s), %zu byte(s)%s", generated, output.size(),
-             truncated ? " [limit reached]" : "");
-        return fromUtf8(env, output);
-    } catch (const std::bad_alloc &) {
-        throwLlamaError(env, ERR_OUT_OF_MEMORY, "out of memory while generating");
-        return nullptr;
-    } catch (...) {
-        throwLlamaError(env, ERR_INTERNAL, "unexpected native error while generating");
+JNIEXPORT jstring JNICALL
+Java_org_schabi_newpipe_subtitle_ondevice_LlamaBridge_nativeGenerateRaw(
+        JNIEnv * env, jobject /* thiz */, jlong handle, jlong requestId, jstring jprompt,
+        jint maxTokens, jfloat temperature, jint topK, jfloat topP, jint seed,
+        jfloat repeatPenalty) {
+    auto * session = reinterpret_cast<LlamaSession *>(handle);
+    if (session == nullptr || session->ctx == nullptr || session->model == nullptr) {
+        throwLlamaError(env, ERR_INVALID_ARGUMENT, "model is not loaded");
         return nullptr;
     }
+    // The raw prompt carries the model's special tokens itself (e.g. the Hy-MT2 template
+    // starts with <｜hy_begin▁of▁sentence｜>), so add_special = false, parse_special = true.
+    // No chat template is applied on this path.
+    const std::string prompt = toUtf8(env, jprompt);
+    return generateImpl(env, session, requestId, prompt, /* addSpecial = */ false,
+                        maxTokens, temperature, topK, topP, seed, repeatPenalty);
+}
+
+JNIEXPORT jstring JNICALL
+Java_org_schabi_newpipe_subtitle_ondevice_LlamaBridge_nativeLastStats(
+        JNIEnv * env, jobject /* thiz */, jlong handle) {
+    auto * session = reinterpret_cast<LlamaSession *>(handle);
+    if (session == nullptr) {
+        return fromUtf8(env, "");
+    }
+    std::lock_guard<std::mutex> lock(session->mutex);
+    if (!session->lastStats.valid) {
+        return fromUtf8(env, "");
+    }
+    const LlamaSession::LastStats & s = session->lastStats;
+    char buf[256] = {0};
+    snprintf(buf, sizeof(buf), "%d\t%d\t%lld\t%lld\t%lld\t%lld\t%.2f\t%d",
+             s.promptTokens, s.generatedTokens,
+             static_cast<long long>(s.prefillMs), static_cast<long long>(s.ttftMs),
+             static_cast<long long>(s.decodeMs), static_cast<long long>(s.totalMs),
+             s.tokensPerSecond, s.limitReached ? 1 : 0);
+    return fromUtf8(env, buf);
+}
+
+JNIEXPORT jstring JNICALL
+Java_org_schabi_newpipe_subtitle_ondevice_LlamaBridge_nativeModelMeta(
+        JNIEnv * env, jobject /* thiz */, jlong handle) {
+    auto * session = reinterpret_cast<LlamaSession *>(handle);
+    if (session == nullptr || session->model == nullptr) {
+        return fromUtf8(env, "");
+    }
+    std::lock_guard<std::mutex> lock(session->mutex);
+    llama_model * model = session->model;
+    if (model == nullptr) {
+        return fromUtf8(env, "");
+    }
+    const std::string arch = sanitizeField(readMetaString(model, "general.architecture"));
+    const std::string name = sanitizeField(readMetaString(model, "general.name"));
+    const std::string fileType = readMetaString(model, "general.file_type");
+    const std::string sizeLabel = sanitizeField(readMetaString(model, "general.size_label"));
+    const std::string tmplRaw = readMetaString(model, "tokenizer.chat_template");
+    const std::string tmplKind = classifyChatTemplate(tmplRaw);
+    const std::string temp = readMetaString(model, "general.sampling.temp");
+    const std::string topKStr = readMetaString(model, "general.sampling.top_k");
+    const std::string topPStr = readMetaString(model, "general.sampling.top_p");
+    std::string bosStr = readMetaString(model, "tokenizer.ggml.bos_token_id");
+    if (bosStr.empty()) {
+        bosStr = std::to_string(llama_vocab_bos(session->vocab));
+    }
+    std::string eosStr = readMetaString(model, "tokenizer.ggml.eos_token_id");
+    if (eosStr.empty()) {
+        eosStr = std::to_string(llama_vocab_eos(session->vocab));
+    }
+    const std::string nCtxTrain = std::to_string(llama_model_n_ctx_train(model));
+    const std::string tokenizerPre = sanitizeField(readMetaString(model, "tokenizer.ggml.pre"));
+    const std::string addBos = readMetaString(model, "tokenizer.ggml.add_bos_token");
+    // 14 tab-separated fields; see OnDeviceModelMetadata.parse in Kotlin.
+    const std::string out =
+            arch + "\t" + name + "\t" + fileType + "\t" + sizeLabel + "\t" + tmplKind + "\t" +
+            std::to_string(tmplRaw.size()) + "\t" + temp + "\t" + topKStr + "\t" + topPStr + "\t" +
+            bosStr + "\t" + eosStr + "\t" + nCtxTrain + "\t" + tokenizerPre + "\t" + addBos;
+    return fromUtf8(env, out);
 }
 
 JNIEXPORT jstring JNICALL

@@ -70,7 +70,10 @@ data class OnDeviceModelInfo(
     val trainingContext: Int,
     val contextSize: Int,
     val threads: Int,
-    val nativeVersion: String
+    val nativeVersion: String,
+    val architecture: String = "",
+    val modelProfile: OnDeviceModelProfile = OnDeviceModelProfile.GENERIC,
+    val fileType: Int? = null
 ) {
     /** e.g. `Qwen2.5-0.5B-Instruct Q4_K_M · 0.4B params · 2048 ctx · 4 threads`. */
     fun summary(): String {
@@ -89,7 +92,8 @@ data class OnDeviceModelInfo(
             paramText,
             OnDeviceModelStore.formatBytes(sizeBytes),
             "$contextSize ctx",
-            "$threads threads"
+            "$threads threads",
+            modelProfile.displayName.takeIf { modelProfile != OnDeviceModelProfile.GENERIC }
         ).joinToString(" · ")
     }
 }
@@ -147,9 +151,8 @@ class OnDeviceTranslationEngine private constructor() {
     }
 
     /**
-     * Runs one blocking generation on the worker thread. Throws [OnDeviceEngineException] with
-     * a [TranslationFailure] category, or rethrows [CancellationException] when the coroutine is
-     * cancelled (the native decode is aborted as soon as possible).
+     * Legacy chat-template generation returning only the text. Kept for existing callers; new
+     * code uses [generateChat] or [generateRaw] to also receive token/timing metrics.
      */
     @Suppress("LongParameterList")
     suspend fun generate(
@@ -162,7 +165,64 @@ class OnDeviceTranslationEngine private constructor() {
         topK: Int,
         topP: Float,
         seed: Int
-    ): String = withContext(Dispatchers.IO) {
+    ): String = generateChat(
+        context, spec, systemPrompt, userPrompt, maxTokens, temperature, topK, topP, seed
+    ).text
+
+    /**
+     * Runs one blocking chat-template generation on the worker thread and returns the text with
+     * native metrics. Throws [OnDeviceEngineException] with a [TranslationFailure] category, or
+     * rethrows [CancellationException] when the coroutine is cancelled.
+     */
+    @Suppress("LongParameterList")
+    suspend fun generateChat(
+        context: Context,
+        spec: OnDeviceModelSpec,
+        systemPrompt: String,
+        userPrompt: String,
+        maxTokens: Int,
+        temperature: Float,
+        topK: Int,
+        topP: Float,
+        seed: Int
+    ): OnDeviceGenerationResult = runGeneration(context, spec) { session, requestId ->
+        LlamaBridge.nativeGenerate(
+            session, requestId, systemPrompt, userPrompt, maxTokens, temperature, topK, topP, seed
+        )
+    }
+
+    /**
+     * Runs one raw-prompt generation (no chat template; `add_special = false`,
+     * `parse_special = true`) with optional repetition penalty. Used by the dedicated
+     * translation-model profile, which supplies the model's chat template markers itself.
+     */
+    @Suppress("LongParameterList")
+    suspend fun generateRaw(
+        context: Context,
+        spec: OnDeviceModelSpec,
+        prompt: String,
+        maxTokens: Int,
+        temperature: Float,
+        topK: Int,
+        topP: Float,
+        seed: Int,
+        repeatPenalty: Float
+    ): OnDeviceGenerationResult = runGeneration(context, spec) { session, requestId ->
+        LlamaBridge.nativeGenerateRaw(
+            session, requestId, prompt, maxTokens, temperature, topK, topP, seed, repeatPenalty
+        )
+    }
+
+    /**
+     * Shared worker plumbing: ensures the spec is loaded, serialises the request, runs [call] on
+     * the dedicated llama thread, collects `nativeLastStats` right after it returns (same thread,
+     * engine mutex still held) and maps native failures.
+     */
+    private suspend fun runGeneration(
+        context: Context,
+        spec: OnDeviceModelSpec,
+        call: (session: Long, requestId: Long) -> String
+    ): OnDeviceGenerationResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             ensureLoadedLocked(context, spec)
             val session = handle
@@ -174,23 +234,22 @@ class OnDeviceTranslationEngine private constructor() {
             }
             val requestId = requestIds.incrementAndGet()
             try {
-                suspendCancellableCoroutine<String> { continuation ->
+                suspendCancellableCoroutine<OnDeviceGenerationResult> { continuation ->
                     val future = executor.submit(
                         Runnable {
                             try {
-                                val text = LlamaBridge.nativeGenerate(
-                                    session,
-                                    requestId,
-                                    systemPrompt,
-                                    userPrompt,
-                                    maxTokens,
-                                    temperature,
-                                    topK,
-                                    topP,
-                                    seed
+                                val text = call(session, requestId)
+                                val statsRaw = try {
+                                    LlamaBridge.nativeLastStats(session)
+                                } catch (_: Throwable) {
+                                    ""
+                                }
+                                val result = OnDeviceGenerationResult(
+                                    text = text,
+                                    metrics = OnDeviceGenerationMetrics.parse(statsRaw)
                                 )
                                 if (continuation.isActive) {
-                                    continuation.resume(text)
+                                    continuation.resume(result)
                                 }
                             } catch (error: LlamaNativeException) {
                                 if (continuation.isActive) {
@@ -383,6 +442,13 @@ class OnDeviceTranslationEngine private constructor() {
         val sizeBytes = parts.getOrNull(2)?.toLongOrNull()?.takeIf { it > 0L } ?: file.length()
         val trainingContext = parts.getOrNull(3)?.toIntOrNull() ?: 0
         val name = parts.getOrNull(4).orEmpty()
+        val metaRaw = try {
+            LlamaBridge.nativeModelMeta(session)
+        } catch (_: Exception) {
+            ""
+        }
+        val metadata = OnDeviceModelMetadata.parse(metaRaw)
+        val profile = OnDeviceModelProfile.detect(metadata, file.name)
         return OnDeviceModelInfo(
             modelPath = file.absolutePath,
             displayName = file.name.removeSuffix(GgufModelFile.EXTENSION),
@@ -393,7 +459,10 @@ class OnDeviceTranslationEngine private constructor() {
             trainingContext = trainingContext,
             contextSize = spec.contextSize,
             threads = spec.threads,
-            nativeVersion = runCatching { LlamaBridge.nativeVersion() }.getOrDefault("")
+            nativeVersion = runCatching { LlamaBridge.nativeVersion() }.getOrDefault(""),
+            architecture = metadata.architecture,
+            modelProfile = profile,
+            fileType = metadata.fileType
         )
     }
 

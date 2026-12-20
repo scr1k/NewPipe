@@ -99,6 +99,77 @@ class OpenAiCompatibleClient(
         }.toMap()
     }
 
+    /**
+     * Context-aware batch translation used by the prefetch scheduler.
+     *
+     * Returns partial results when the model omits a cue; the caller retries only the missing
+     * target ids. Throws [TranslationException] when the request fails or the answer contains no
+     * usable translations at all.
+     */
+    suspend fun translateContextual(
+        config: SubtitleTranslationConfig,
+        request: SubtitleTranslationRequest
+    ): ContextualTranslationOutcome {
+        if (request.targets.isEmpty()) {
+            return ContextualTranslationOutcome(
+                translations = emptyMap(),
+                missingIds = emptyList(),
+                provider = config.provider,
+                targetLanguage = config.targetLanguage
+            )
+        }
+        config.validationFailure()?.let { throw TranslationException(it) }
+        val endpoint = chatCompletionsEndpoint(config.activeBaseUrl())
+        val apiKey = config.activeApiKey().trim()
+        val startedAt = System.nanoTime()
+
+        var result = execute(
+            endpoint,
+            apiKey,
+            SubtitleTranslationProtocol.buildRequestBody(
+                config.activeModel().trim(),
+                request,
+                includeJsonMode = true
+            )
+        )
+        if (result.code == 400 || result.code == 422) {
+            // Some local servers do not implement response_format. Retry once in plain mode.
+            result = execute(
+                endpoint,
+                apiKey,
+                SubtitleTranslationProtocol.buildRequestBody(
+                    config.activeModel().trim(),
+                    request,
+                    includeJsonMode = false
+                )
+            )
+        }
+        if (result.code !in 200..299) {
+            throw TranslationException(httpFailure(result.code))
+        }
+        val content = try {
+            SubtitleTranslationProtocol.extractMessageContent(result.body)
+        } catch (e: TranslationResponseException) {
+            throw TranslationException(TranslationFailure.INVALID_RESPONSE, e)
+        }
+        val expectedIds = request.targets.map { it.id }
+        val parsed = try {
+            SubtitleTranslationProtocol.parseTranslationsPartial(content, expectedIds)
+        } catch (e: TranslationResponseException) {
+            throw TranslationException(TranslationFailure.INVALID_RESPONSE, e)
+        }
+        if (parsed.isEmpty()) {
+            throw TranslationException(TranslationFailure.INVALID_RESPONSE)
+        }
+        return ContextualTranslationOutcome(
+            translations = parsed,
+            missingIds = expectedIds.filter { it !in parsed },
+            provider = config.provider,
+            targetLanguage = config.targetLanguage,
+            elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
+        )
+    }
+
     private suspend fun execute(endpoint: String, apiKey: String, body: String): HttpResult {
         val request = try {
             Request.Builder()

@@ -206,7 +206,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         // Prevent hiding of bottom sheet via swipe inside queue
         binding.itemsList.setNestedScrollingEnabled(false);
 
-        translationOverlay = new SubtitleTranslationOverlay(context, binding);
+        translationOverlay = new SubtitleTranslationOverlay(context, binding, player);
     }
 
     abstract BasePlayerGestureListener buildGestureListener();

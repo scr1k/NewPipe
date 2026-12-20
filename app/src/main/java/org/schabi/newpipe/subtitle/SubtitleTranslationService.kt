@@ -89,6 +89,42 @@ class SubtitleTranslationService(
     }
 
     /**
+     * Context-aware translation for the prefetch scheduler. The scheduler owns the persistent
+     * cache and the task lifecycle; this method only performs the model/HTTP call.
+     *
+     * Partial answers are returned with their missing ids. A failure to produce any usable
+     * translation throws [TranslationException] (including on-device failures) so the scheduler
+     * can surface one [TranslationFailure] category to the UI.
+     */
+    suspend fun translateContextual(
+        config: SubtitleTranslationConfig,
+        request: SubtitleTranslationRequest
+    ): ContextualTranslationOutcome {
+        if (request.targets.isEmpty()) {
+            return ContextualTranslationOutcome(
+                translations = emptyMap(),
+                missingIds = emptyList(),
+                provider = config.provider,
+                targetLanguage = config.targetLanguage
+            )
+        }
+        config.validationFailure()?.let { failure ->
+            throw TranslationException(failure)
+        }
+        return try {
+            if (config.provider == TranslationProvider.ON_DEVICE) {
+                onDeviceClient.translateContextual(config, request)
+            } else {
+                client.translateContextual(config, request)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OnDeviceTranslationException) {
+            throw TranslationException(e.failure, e)
+        }
+    }
+
+    /**
      * Performs a real round trip with the form values currently shown in the settings screen.
      * [SubtitleTranslationConfig.enabled] is ignored for this check.
      */
