@@ -6,6 +6,9 @@
 
 > 字幕翻译支持两种后端：**DeepSeek API**（云端）与**本地模型**（Ollama / LM Studio / llama.cpp
 > 等 OpenAI 兼容服务）。两者共用同一套字幕管线、缓存与玻璃字幕卡片。
+>
+> 分支：[`feat/liquid-glass-ai-subtitles`](https://github.com/scr1k/NewPipe/tree/feat/liquid-glass-ai-subtitles)
+> · 提交：[`d8d1baa`](https://github.com/scr1k/NewPipe/commit/d8d1baa06fd269f2180fd1052eaeefe4d1ac7f78)
 
 ## 特性一览
 
@@ -413,6 +416,8 @@ Android 的原生背景模糊只在 Android 12+ 且设备/窗口允许时可用�
 1. **真实 DeepSeek API Key**：没有可用 Key，因此未向 `api.deepseek.com` 发起真实计费请求。
    请求格式、鉴权头、JSON 响应解析、截断/畸形处理与 HTTP 错误分类均由本地真实 HTTP 测试覆盖；
    请在设置页填入自己的 Key 后点一次 **Test connection**。
+   本次也未在 UI 中输入并保存真实 DeepSeek Key，因此 Android Keystore 加密保存/读取路径尚未做
+   设备级实测（代码使用 AES-256-GCM，不写入日志）。
 2. **真实带字幕视频的 `TextRenderer.onCues` 路径**：已把 `VideoPlayerUi.onCues`、
    `onTextTracksChanged`、`destroy` 接到 overlay 并通过编译；overlay 本身在 QA 预览中用真实
    `Cue` 直调验证。本次没有在模拟器里完成「打开一个带英文字幕的视频 → 选择字幕 → AI 译」的
